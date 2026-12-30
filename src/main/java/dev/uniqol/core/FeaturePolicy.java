@@ -37,6 +37,45 @@ public final class FeaturePolicy {
         return enabled && cookKitHeld && hasRawFood && enoughFuel;
     }
 
+    public static boolean shouldProcessBatch(boolean enabled, boolean stationHeld,
+            boolean hasInput, boolean enoughPower) {
+        return enabled && stationHeld && hasInput && enoughPower;
+    }
+
+    public static int fuelUnitsForBatch(int itemCount, int itemsPerFuel) {
+        if (itemCount <= 0 || itemsPerFuel <= 0) {
+            return 0;
+        }
+        return 1 + (itemCount - 1) / itemsPerFuel;
+    }
+
+    public static int energyUnitsForBatch(int itemCount, int energyPerItem) {
+        if (itemCount <= 0 || energyPerItem <= 0) {
+            return 0;
+        }
+        return Math.multiplyExact(itemCount, energyPerItem);
+    }
+
+    public static int boundedBatchCount(int eligibleCount, int availableResources, int configuredLimit) {
+        return Math.max(0, Math.min(eligibleCount, Math.min(availableResources, configuredLimit)));
+    }
+
+    public static int repairAmount(int currentDamage, int maxDamage) {
+        if (currentDamage <= 0 || maxDamage <= 0) {
+            return 0;
+        }
+        return Math.min(currentDamage, Math.max(1, maxDamage / 4));
+    }
+
+    public static boolean hasBatchPower(boolean enoughEnergy, boolean enoughFuel) {
+        return enoughEnergy || enoughFuel;
+    }
+
+    public static boolean shouldHarvestWithReservedSeed(boolean reservationEnabled,
+            boolean seedAvailable) {
+        return !reservationEnabled || seedAvailable;
+    }
+
     public static boolean shouldAutoAttack(boolean enabled, boolean attackHeld, boolean hasTarget,
             boolean targetInReach, boolean attackReady) {
         return enabled && attackHeld && hasTarget && targetInReach && attackReady;

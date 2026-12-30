@@ -1,5 +1,35 @@
 # Changelog
 
+## 0.6.0 - 2026-12-30
+
+- Add player-triggered Seed Sower, livestock feeding, Forager's Pouch, fishing bite/catch cues, Field Repair Kit, and Pantry Planner to NeoForge 1.21.1 and 26.1.
+- Add an opt-in, no-hard-dependency Create milling/crushing bridge limited to single guaranteed outputs, plus in-game filter and compatibility diagnostics.
+- Add server limits, recipes, assets, guide instructions, and shared policy tests for bounded automation and repair amounts.
+- Align all runnable mod artifacts and shared-core metadata on version 0.6.0.
+
+## 0.5.0 - 2026-12-30
+
+- Add common `c:ores`/`forge:ores` recognition and `#tag` support to crop and Hunter's Pouch filters.
+- Add loader-native inventory capabilities for pouch overflow and FE storage on the Field Kiln.
+- Make the Field Cook Kit and Field Kiln use loaded smoker/furnace recipes, including compatible modded and data-pack inputs.
+- Fix ore gathering so it only harvests pickaxe-mineable ores when the held pickaxe meets the block's tool requirement.
+- Move repeat-attack and shield-assist toggles to client config; align project and target versions at 0.5.0.
+
+## 0.4.0 - 2026-12-30
+
+- Add per-player satchel crop preferences and optional reserved seeds for supported vanilla crops.
+- Add portable crafting and ore-smelting stations plus bone-meal-powered crouch growth to NeoForge 1.21.1 and 26.1.
+- Add opt-in client repeat-attack and shield-assist keybinds limited to hostile targets.
+- Expand recipes, guide text, and project documentation for the completed QoL ideas.
+- Align runnable mod artifacts and shared-core metadata on version 0.4.0.
+
+## 0.3.0 - 2026-12-30
+
+- Add NeoForge world config for satchel radius/crop filters, tree and ore caps, pouch filters/container range, and optional survival helpers.
+- Add capped connected-ore harvesting, linked-container overflow for the Hunter's Pouch, batch cooking with fuel preview, and hotbar/food reminders.
+- Expand the in-game guide and CurseForge/README feature descriptions for NeoForge 1.21.1 and 26.1.
+- Align runnable mod artifacts and shared-core metadata on version 0.3.0.
+
 ## 0.2.0 - 2026-12-30
 
 - Add NeoForge early-game automation items: Farmer's Satchel, Hunter's Pouch, and Field Cook Kit.

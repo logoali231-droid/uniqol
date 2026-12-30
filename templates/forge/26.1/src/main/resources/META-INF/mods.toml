@@ -8,7 +8,7 @@ version="${file.jarVersion}"
 displayName="Uniqol"
 authors="Uniqol"
 description='''
-Right-click to harvest and replant mature crops. Uniqol QoL features for Minecraft 26.1 on Forge.
+Right-click mature crops to harvest and replant them with server-side permission checks. A practical crop-harvesting QoL helper for Forge 26.1.
 '''
 
 [[dependencies.uniqol]]

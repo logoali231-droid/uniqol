@@ -2,26 +2,31 @@
 
 Uniqol is a template-driven Minecraft QoL mod project. Its shared Java core holds feature policy and target compatibility metadata; the Minecraft-facing modules are kept separate because Fabric, Forge, and NeoForge APIs, mappings, and Java requirements change between releases.
 
-## Planned feature set
+## Features in playable builds
 
-- **Squat-grow:** crouching triggers a controlled growth attempt on nearby growable crops.
-- **Right-click harvest:** mature crops are harvested and replanted when the platform adapter can safely perform both operations.
-- **Auto-attack:** repeat attacks only while the player holds attack, with normal reach and cooldown checks.
-- **Auto-shield:** raise an available shield when a threat is detected, without interrupting another item use.
-- **Portable stations:** a stick item opens supported crafting and processing stations.
-- **Early automation:** the Farmer's Satchel harvests and replants a 3×3 patch of mature crops, including berries, cocoa, and nether wart. Sneak-right-click a log with an axe to fell up to 32 connected logs; carry the Hunter's Pouch in either hand to collect drops from your kills; use the Field Cook Kit to cook an inventory stack of meat or potatoes using coal or charcoal.
-- **Uniqol Field Guide:** craft a book with paper and right-click it for step-by-step instructions for the implemented tools; it also clearly distinguishes planned ideas from available features.
+- **Right-click harvest:** available on Fabric 1.21.1, Forge 1.20.1/1.21.1/26.1, and NeoForge 1.21.1/26.1. Right-click a mature crop to harvest and replant it.
+- **Farming, woodcutting, and mining (NeoForge 1.21.1 and 26.1 only):** the Farmer's Satchel harvests and replants a configurable square of mature crops, berries, cocoa, or nether wart. Crouch-right-click a mature crop with the satchel to set a session-only per-player crop preference; optional seed reservation keeps a dropped seed for vanilla wheat, carrot, potato, or beetroot. Crouch-right-click a log with an axe or a pickaxe-mineable ore with a pickaxe for capped connected-block harvesting; tool tier, durability, and block permissions are respected.
+- **Mob loot and cooking (NeoForge 1.21.1 and 26.1 only):** the Hunter's Pouch collects allowed drops from your kills into your inventory, then a linked nearby inventory capability, leaving any remainder in-world. The Field Cook Kit batches items with a loaded smoker/furnace recipe; crouch-right-click previews the total fuel requirement.
+- **Portable stations (NeoForge 1.21.1 and 26.1 only):** craft a Portable Workbench from a crafting table and leather, then right-click to open the full crafting menu anywhere. The Field Cook Kit processes recipe-compatible items; the Field Kiln batch-processes items with a furnace recipe, using 100 FE per input or one coal/charcoal per eight inputs. Its energy capability can be charged by compatible technology mods, and crouch-right-click previews energy and fuel needs.
+- **Early-game task helpers (NeoForge 1.21.1 and 26.1 only):** crouch-right-click farmland with the Seed Sower to plant a capped patch from carried seeds; right-click the Livestock Feed Pouch to feed nearby breed-ready animals, or crouch-right-click to preview. The Forager's Pouch picks up nearby visible, filtered drops only when activated; the Fishing Helper cues on a bite and reports catches without reeling automatically.
+- **Repair and food planning (NeoForge 1.21.1 and 26.1 only):** the Field Repair Kit previews native-compatible materials and repairs on activation, while the Pantry Planner reports carried ingredients and fuel needs for loaded smoking/smelting food recipes without consuming anything. A configurable reminder warns about nearly broken hotbar tools when the repair kit is carried.
+- **Survival and control helpers (NeoForge 1.21.1 and 26.1 only):** the low-health reminder is on by default; hotbar restocking, bone-meal-powered crouch growth, repeat attack, and shield assist are configurable. Combat helpers are disabled by default, target hostile mobs only, and use rebindable G/H keys; their toggles are client-local because the controls run on the client.
+- **Uniqol Field Guide (NeoForge 1.21.1 and 26.1 only):** right-click the craftable book for step-by-step instructions, configuration guidance, station use, and controls.
 
-## Future QoL ideas
+NeoForge gameplay settings are in `uniqol-server.toml` (the world's `serverconfig` folder on dedicated servers). Satchel and Seed Sower radii, seed planting cap, livestock range/cap, Forager's Pouch range/cap/filter, and crop/pouch filters are configurable; filters accept registry IDs or `#namespace:tag` allowlists. Tree/ore caps, seed reservation, squat growth, linked-container range, repair warnings, Create recipe integration, low-health reminders, and hotbar restocking are also configurable there. The Create milling/crushing bridge is off by default and processes only single, guaranteed outputs. Auto-attack and auto-shield are client settings in `uniqol-client.toml`, not server-enforced options. Crop preferences and a Hunter's Pouch container link last for the current player session; crouch-right-click a different crop or container to change them.
 
-These are brainstorming candidates, not implemented features:
+All listed helpers beyond basic crop harvesting are implemented in the NeoForge 1.21.1 and 26.1 builds only. Fabric 1.20.1/26.1 profiles currently contain compatibility metadata only.
 
-- **Farm planning:** configurable harvest radius, crop filters, and optional seed reservation/replanting for the Farmer's Satchel.
-- **Responsible resource gathering:** a capped ore-vein helper and a configurable tree-felling limit, both respecting tool durability and block permissions.
-- **Food and survival helpers:** optional low-health food reminders, hotbar restock for torches/tools, and a cooking queue with a fuel preview.
-- **Mob-grind sorting:** filters for the Hunter's Pouch and optional routing of overflow to a nearby player-selected container.
-- **Portable utility kit:** a genuinely portable crafting menu and small processing stations, with recipes/feature toggles balanced for early game.
-- **Player control:** per-feature settings and keybinds, with explicit opt-in for growth boosts, repeat attacks, and shield assistance.
+## Cross-mod interoperability
+
+- Ore gathering recognizes vanilla ore tags plus `c:ores` and `forge:ores`, the tag-based replacement for the removed Ore Dictionary API. Filters can also target any block or item tag with a `#namespace:tag` value.
+- The Hunter's Pouch inserts through the loader's inventory capability API, so compatible modded inventories can receive overflow. The Field Kiln exposes an energy capability and uses loaded furnace recipes; the Field Cook Kit uses loaded smoking/furnace recipes. No Create dependency is required.
+- Create ores are vein-mineable when tagged in a recognized ore tag. If Create is installed and the server enables `create_recipe_bridge`, the Field Kiln can run Create milling/crushing recipes that have exactly one guaranteed output; chance-based or multi-output recipes remain for Create machinery.
+- The Field Guide reports optional Create detection, active filter counts, capability/recipe support, and common reasons items or blocks may be rejected.
+
+## CurseForge project listing
+
+See [`CURSEFORGE.md`](CURSEFORGE.md) for copy-ready project text, supported-download guidance, and a short logo-art brief.
 
 ## Compatibility matrix
 
@@ -40,7 +45,7 @@ NeoForge 1.20.1 is retained as a historical compatibility profile only; the runn
 
 ## Project status
 
-The root Gradle build validates the version-neutral policy core and compatibility catalog without loading Minecraft runtime dependencies. Fabric 1.21.1 and Forge 1.20.1/1.21.1/26.1 have right-click crop harvesting; NeoForge 1.21.1 and 26.1 include the expanded farming, woodcutting, mob-loot, and food helpers. Fabric 1.20.1 and 26.1 remain compatibility metadata profiles.
+The root Gradle build validates the version-neutral policy core and compatibility catalog without loading Minecraft runtime dependencies. Fabric 1.21.1 and Forge 1.20.1/1.21.1/26.1 have right-click crop harvesting; NeoForge 1.21.1 and 26.1 also include configurable crop, seed sowing, livestock feeding, foraging, fishing cues, repairs, pantry previews, tree/ore, mob-loot, cooking, portable crafting, growth, survival, combat, and cross-mod capability/recipe helpers. Fabric 1.20.1 and 26.1 remain compatibility metadata profiles.
 
 Run the shared-core checks with:
 

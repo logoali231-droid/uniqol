@@ -4,11 +4,16 @@ import dev.uniqol.core.Feature;
 import dev.uniqol.core.FeatureConfig;
 import dev.uniqol.core.FeaturePolicy;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CocoaBlock;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.NetherWartBlock;
@@ -40,7 +45,14 @@ public final class RightClickHarvest {
 
         boolean satchelHeld = player.getItemInHand(event.getHand()).is(ModItems.FARMER_SATCHEL.get());
         boolean areaHarvest = satchelHeld && CONFIG.isEnabled(Feature.EARLY_AUTOMATION);
-        int radius = areaHarvest ? 1 : 0;
+        if (areaHarvest && player.isCrouching() && replantedState(level.getBlockState(pos)) != null) {
+            CropPreferences.toggle(player, level.getBlockState(pos).getBlock());
+            event.setCancellationResult(InteractionResult.SUCCESS);
+            event.setCanceled(true);
+            return;
+        }
+
+        int radius = areaHarvest ? UniqolConfig.SATCHEL_RADIUS.get() : 0;
         boolean harvested = false;
         for (int x = -radius; x <= radius; x++) {
             for (int z = -radius; z <= radius; z++) {
@@ -54,6 +66,13 @@ public final class RightClickHarvest {
                 if (replantedState == null) {
                     continue;
                 }
+                if (areaHarvest && !UniqolConfig.CROP_FILTER.get().isEmpty()
+                        && !CompatFilters.matchesBlock(UniqolConfig.CROP_FILTER.get(), state)) {
+                    continue;
+                }
+                if (areaHarvest && !CropPreferences.allows(player.getUUID(), state.getBlock())) {
+                    continue;
+                }
 
                 boolean mayModify = player.mayBuild() && level.mayInteract(player, cropPos);
                 boolean shouldHarvest = areaHarvest
@@ -65,9 +84,10 @@ public final class RightClickHarvest {
                     continue;
                 }
 
-                Block.dropResources(state, serverLevel, cropPos, serverLevel.getBlockEntity(cropPos),
-                        player, player.getItemInHand(event.getHand()));
-                level.setBlock(cropPos, replantedState, Block.UPDATE_ALL);
+                if (!dropHarvestResources(state, serverLevel, cropPos, replantedState, player,
+                        player.getItemInHand(event.getHand()))) {
+                    continue;
+                }
                 harvested = true;
             }
         }
@@ -76,6 +96,57 @@ public final class RightClickHarvest {
             event.setCancellationResult(InteractionResult.SUCCESS);
             event.setCanceled(true);
         }
+    }
+
+    private static boolean dropHarvestResources(BlockState state, ServerLevel level, BlockPos pos,
+            BlockState replantedState, Player player, ItemStack tool) {
+        var drops = Block.getDrops(state, level, pos, level.getBlockEntity(pos), player, tool);
+        Item seed = UniqolConfig.RESERVE_REPLANT_SEED.get() ? seedFor(state.getBlock()) : null;
+        ItemStack reservedSeed = null;
+        if (seed != null) {
+            for (ItemStack drop : drops) {
+                if (drop.is(seed) && !drop.isEmpty()) {
+                    reservedSeed = drop.split(1);
+                    break;
+                }
+            }
+            if (!FeaturePolicy.shouldHarvestWithReservedSeed(true, reservedSeed != null)) {
+                return false;
+            }
+        }
+        if (!level.setBlock(pos, replantedState, Block.UPDATE_ALL)) {
+            return false;
+        }
+        if (reservedSeed != null) {
+            ItemStack remainder = reservedSeed.copy();
+            player.getInventory().add(remainder);
+            if (!remainder.isEmpty()) {
+                Block.popResource(level, pos, remainder);
+            }
+        }
+
+        for (ItemStack drop : drops) {
+            if (!drop.isEmpty()) {
+                Block.popResource(level, pos, drop);
+            }
+        }
+        return true;
+    }
+
+    private static Item seedFor(Block crop) {
+        if (crop == Blocks.WHEAT) {
+            return Items.WHEAT_SEEDS;
+        }
+        if (crop == Blocks.CARROTS) {
+            return Items.CARROT;
+        }
+        if (crop == Blocks.POTATOES) {
+            return Items.POTATO;
+        }
+        if (crop == Blocks.BEETROOTS) {
+            return Items.BEETROOT_SEEDS;
+        }
+        return null;
     }
 
     private static BlockState replantedState(BlockState state) {

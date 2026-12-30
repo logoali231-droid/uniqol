@@ -24,7 +24,6 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
 public final class TreeFelling {
     private static final FeatureConfig CONFIG = FeatureConfig.defaults();
-    private static final int MAX_LOGS = 32;
     private static final int MAX_RADIUS = 6;
 
     private TreeFelling() {
@@ -49,7 +48,8 @@ public final class TreeFelling {
             return;
         }
 
-        List<BlockPos> logs = findConnectedLogs(level, player, start);
+        int maxLogs = UniqolConfig.MAX_TREE_LOGS.get();
+        List<BlockPos> logs = findConnectedLogs(level, player, start, maxLogs);
         int felled = 0;
         for (BlockPos pos : logs) {
             if (axe.isEmpty() || !level.hasChunkAt(pos)) {
@@ -76,14 +76,15 @@ public final class TreeFelling {
         }
     }
 
-    private static List<BlockPos> findConnectedLogs(ServerLevel level, Player player, BlockPos start) {
+    private static List<BlockPos> findConnectedLogs(ServerLevel level, Player player, BlockPos start,
+            int maxLogs) {
         List<BlockPos> logs = new ArrayList<>();
         ArrayDeque<BlockPos> queue = new ArrayDeque<>();
         Set<BlockPos> visited = new HashSet<>();
         queue.add(start);
         visited.add(start);
 
-        while (!queue.isEmpty() && logs.size() < MAX_LOGS) {
+        while (!queue.isEmpty() && logs.size() < maxLogs) {
             BlockPos pos = queue.removeFirst();
             if (!level.hasChunkAt(pos)) {
                 continue;

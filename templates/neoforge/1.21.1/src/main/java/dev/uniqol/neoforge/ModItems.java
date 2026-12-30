@@ -16,6 +16,22 @@ public final class ModItems {
             ITEMS.registerSimpleItem("field_cook_kit", new Item.Properties());
     public static final DeferredItem<Item> FIELD_GUIDE =
             ITEMS.registerSimpleItem("field_guide", new Item.Properties().stacksTo(1));
+    public static final DeferredItem<Item> PORTABLE_WORKBENCH =
+            ITEMS.registerSimpleItem("portable_workbench", new Item.Properties().stacksTo(1));
+    public static final DeferredItem<Item> FIELD_KILN =
+            ITEMS.registerSimpleItem("field_kiln", new Item.Properties().stacksTo(1));
+    public static final DeferredItem<Item> SEED_SOWER =
+            ITEMS.registerSimpleItem("seed_sower", new Item.Properties().stacksTo(1));
+    public static final DeferredItem<Item> FEED_POUCH =
+            ITEMS.registerSimpleItem("feed_pouch", new Item.Properties().stacksTo(1));
+    public static final DeferredItem<Item> FORAGER_POUCH =
+            ITEMS.registerSimpleItem("forager_pouch", new Item.Properties().stacksTo(1));
+    public static final DeferredItem<Item> FISHING_HELPER =
+            ITEMS.registerSimpleItem("fishing_helper", new Item.Properties().stacksTo(1));
+    public static final DeferredItem<Item> FIELD_REPAIR_KIT =
+            ITEMS.registerSimpleItem("field_repair_kit", new Item.Properties().stacksTo(1));
+    public static final DeferredItem<Item> PANTRY_PLANNER =
+            ITEMS.registerSimpleItem("pantry_planner", new Item.Properties().stacksTo(1));
 
     private ModItems() {
     }
@@ -26,6 +42,14 @@ public final class ModItems {
             event.accept(HUNTER_POUCH.get());
             event.accept(FIELD_COOK_KIT.get());
             event.accept(FIELD_GUIDE.get());
+            event.accept(PORTABLE_WORKBENCH.get());
+            event.accept(FIELD_KILN.get());
+            event.accept(SEED_SOWER.get());
+            event.accept(FEED_POUCH.get());
+            event.accept(FORAGER_POUCH.get());
+            event.accept(FISHING_HELPER.get());
+            event.accept(FIELD_REPAIR_KIT.get());
+            event.accept(PANTRY_PLANNER.get());
         }
     }
 }

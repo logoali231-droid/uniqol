@@ -8,7 +8,7 @@ version="${file.jarVersion}"
 displayName="Uniqol"
 authors="Uniqol"
 description='''
-Crop harvesting, Farmer's Satchel, bounded tree felling, Hunter's Pouch, Field Cook Kit, and an in-game field guide for Minecraft 1.21.1 on NeoForge.
+Right-click crop harvesting, Seed Sower, livestock and foraging helpers, fishing cues, repair kit and pantry planner, plus configurable gathering, cooking, optional Create recipes, and survival QoL for NeoForge 1.21.1.
 '''
 
 [[dependencies.uniqol]]

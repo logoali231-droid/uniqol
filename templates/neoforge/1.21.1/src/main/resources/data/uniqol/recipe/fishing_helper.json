@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "tools",
+  "ingredients": [
+    { "item": "minecraft:fishing_rod" },
+    { "item": "minecraft:paper" },
+    { "item": "minecraft:string" }
+  ],
+  "result": {
+    "id": "uniqol:fishing_helper",
+    "count": 1
+  }
+}

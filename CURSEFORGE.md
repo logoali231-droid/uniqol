@@ -1,0 +1,34 @@
+# CurseForge project setup
+
+## Project name
+
+Uniqol
+
+## Summary
+
+Player-triggered farming, livestock, foraging, fishing, repair, cooking, and optional cross-mod helpers.
+
+## Description
+
+Uniqol adds practical, survival-friendly quality-of-life helpers that cut down on repetitive early-game tasks without automating away player choices.
+
+Right-click mature crops to harvest and replant them. The NeoForge editions add the configurable Farmer's Satchel and Seed Sower, nearby player-triggered livestock feeding, a filtered Forager's Pouch, fishing bite/catch cues, native-rule tool repair, and a read-only Pantry Planner. Capped axe tree-felling and pickaxe ore gathering, a filtered Hunter's Pouch with capability-based linked-inventory overflow, recipe-driven batch cooking, and portable crafting/smelting stations provide more early-game help. The Field Kiln accepts FE through its energy capability or coal/charcoal; an optional Create bridge handles only single guaranteed milling/crushing outputs. Optional crouch growth consumes bone meal; client repeat-attack and shield-assist controls are opt-in and target hostile mobs. A craftable Field Guide explains the tools, filters, settings, and compatibility status in-game.
+
+Features depend on the loader and Minecraft version:
+
+- **Fabric 1.21.1 and Forge 1.20.1, 1.21.1, and 26.1:** right-click harvesting and replanting for mature crops.
+- **NeoForge 1.21.1 and 26.1:** all features above, including seed sowing, livestock feeding, foraging, fishing cues, repair, pantry previews, tree/ore gathering, linked inventory, optional Create integration, and the Field Guide.
+
+The NeoForge server config supports bounded ranges/caps, item/block ID or `#tag` allowlists, seed reservation, crouch growth, linked-inventory routing, repair warnings, and the opt-in Create recipe bridge. Auto-attack and shield-assist toggles are client-local settings. Crop preferences and pouch links are session-only. These features apply only to NeoForge 1.21.1 and 26.1; other loader builds do not include them. Ore gathering recognizes common `c:ores` and legacy `forge:ores` tags; random or multi-output Create recipes remain for Create machinery. Please download only the file matching both your Minecraft version and mod loader; Forge and NeoForge files are not interchangeable.
+
+## Suggested project settings
+
+- **Main category:** Quality of Life.
+- **Additional categories:** Farming and Utility, if available in the category picker.
+- **Comments:** Allow comments so players can report compatibility issues and suggest improvements.
+- **Unlisted:** Leave unchecked if you want the project discoverable in CurseForge search.
+- **Version files:** Upload each built JAR as a separate file and select its exact Minecraft version and loader. Do not advertise a target until its distributable has been built and checked.
+
+## Logo / project image brief
+
+Make a square, high-contrast pixel-art emblem: a small field satchel beside a bright sprout, with a tiny axe and cooked-food accent to hint at the mod's early-game helpers. Use a textured, earthy background rather than a flat or gradient fill; keep the silhouette bold at thumbnail size, and avoid Minecraft branding, game logos, or other trademarked art.

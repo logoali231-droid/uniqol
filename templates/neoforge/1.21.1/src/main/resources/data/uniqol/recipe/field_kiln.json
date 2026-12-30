@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    { "item": "minecraft:furnace" },
+    { "item": "minecraft:iron_ingot" },
+    { "item": "minecraft:coal" }
+  ],
+  "result": {
+    "id": "uniqol:field_kiln",
+    "count": 1
+  }
+}

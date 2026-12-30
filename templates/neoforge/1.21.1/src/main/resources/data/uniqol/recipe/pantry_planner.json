@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "tools",
+  "ingredients": [
+    { "item": "minecraft:book" },
+    { "item": "minecraft:paper" },
+    { "item": "minecraft:bread" }
+  ],
+  "result": {
+    "id": "uniqol:pantry_planner",
+    "count": 1
+  }
+}

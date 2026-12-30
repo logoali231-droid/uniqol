@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    { "item": "minecraft:crafting_table" },
+    { "item": "minecraft:leather" }
+  ],
+  "result": {
+    "id": "uniqol:portable_workbench",
+    "count": 1
+  }
+}

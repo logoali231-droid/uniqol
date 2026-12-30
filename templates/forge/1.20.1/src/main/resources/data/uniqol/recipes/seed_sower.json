@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    { "item": "minecraft:wheat_seeds" },
+    { "item": "minecraft:wheat_seeds" },
+    { "item": "minecraft:string" },
+    { "item": "minecraft:stick" }
+  ],
+  "result": {
+    "item": "uniqol:seed_sower",
+    "count": 1
+  }
+}

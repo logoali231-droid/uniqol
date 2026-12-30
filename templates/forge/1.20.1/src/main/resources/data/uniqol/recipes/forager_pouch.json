@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    { "item": "minecraft:leather" },
+    { "item": "minecraft:feather" },
+    { "item": "minecraft:feather" },
+    { "item": "minecraft:string" }
+  ],
+  "result": {
+    "item": "uniqol:forager_pouch",
+    "count": 1
+  }
+}

@@ -4,6 +4,7 @@
 
 - Port Seed Sower, Livestock Feed Pouch, and Forager's Pouch to Fabric 1.21.1 and Forge 1.20.1, 1.21.1, and 26.1.
 - Keep batch sizes bounded and player-triggered; check edit permissions, loaded areas, and line of sight where relevant.
+- Require a grounded vertical trunk and natural leaf canopy before tree felling; exclude connected structure logs that do not match the detected tree.
 - Share the Forge adapters across the three Forge version templates and add version-correct recipes, item models, and translations.
 - Align all six runnable target artifacts and shared-core metadata on version 0.7.0.
 

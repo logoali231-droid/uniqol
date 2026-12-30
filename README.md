@@ -6,7 +6,7 @@ Uniqol is a template-driven Minecraft QoL mod project. Its shared Java core hold
 
 - **Right-click harvest:** available on Fabric 1.21.1, Forge 1.20.1/1.21.1/26.1, and NeoForge 1.21.1/26.1. Right-click a mature crop to harvest and replant it.
 - **Early-game farming helpers:** available on Fabric 1.21.1, Forge 1.20.1/1.21.1/26.1, and NeoForge 1.21.1/26.1. Crouch-right-click farmland with the Seed Sower to plant up to nine of a carried crop seed; use the Livestock Feed Pouch to feed up to four nearby breed-ready animals (crouch to preview); activate the Forager's Pouch to collect up to 16 visible nearby item drops (crouch to preview). Fabric and Forge use fixed conservative limits; NeoForge exposes their ranges, caps, and filters in server config.
-- **Farming, woodcutting, and mining (NeoForge 1.21.1 and 26.1 only):** the Farmer's Satchel harvests and replants a configurable square of mature crops, berries, cocoa, or nether wart. Crouch-right-click a mature crop with the satchel to set a session-only per-player crop preference; optional seed reservation keeps a dropped seed for vanilla wheat, carrot, potato, or beetroot. Crouch-right-click a log with an axe or a pickaxe-mineable ore with a pickaxe for capped connected-block harvesting; tool tier, durability, and block permissions are respected.
+- **Farming, woodcutting, and mining (NeoForge 1.21.1 and 26.1 only):** the Farmer's Satchel harvests and replants a configurable square of mature crops, berries, cocoa, or nether wart. Crouch-right-click a mature crop with the satchel to set a session-only per-player crop preference; optional seed reservation keeps a dropped seed for vanilla wheat, carrot, potato, or beetroot. Crouch-right-click a log with an axe or a pickaxe-mineable ore with a pickaxe for capped connected-block harvesting; tree felling now requires a grounded vertical trunk with a natural leaf canopy, and only the recognized trunk/leaf-adjacent branches are eligible, reducing accidental damage to nearby wooden builds. Tool tier, durability, and block permissions are respected.
 - **Mob loot and cooking (NeoForge 1.21.1 and 26.1 only):** the Hunter's Pouch collects allowed drops from your kills into your inventory, then a linked nearby inventory capability, leaving any remainder in-world. The Field Cook Kit batches items with a loaded smoker/furnace recipe; crouch-right-click previews the total fuel requirement.
 - **Portable stations (NeoForge 1.21.1 and 26.1 only):** craft a Portable Workbench from a crafting table and leather, then right-click to open the full crafting menu anywhere. The Field Cook Kit processes recipe-compatible items; the Field Kiln batch-processes items with a furnace recipe, using 100 FE per input or one coal/charcoal per eight inputs. Its energy capability can be charged by compatible technology mods, and crouch-right-click previews energy and fuel needs.
 - **Additional task helpers (NeoForge 1.21.1 and 26.1 only):** the Forager's Pouch supports configurable item filters; the Fishing Helper cues on a bite and reports catches without reeling automatically.
@@ -25,12 +25,15 @@ Farmer's Satchel, woodcutting/ore gathering, mob-loot collection, cooking, porta
 - Create ores are vein-mineable when tagged in a recognized ore tag. If Create is installed and the server enables `create_recipe_bridge`, the Field Kiln can run Create milling/crushing recipes that have exactly one guaranteed output; chance-based or multi-output recipes remain for Create machinery.
 - The Field Guide reports optional Create detection, active filter counts, capability/recipe support, and common reasons items or blocks may be rejected.
 
-## Follow-up ideas (not implemented)
+## Proposed roadmap (not implemented)
 
-- **Irrigation Preview:** outline which nearby farmland is hydrated and show gaps before planting; recognize vanilla and modded farmland without changing growth ticks.
-- **Animal Care Preview:** show nearby breed-ready animals, compatible carried food, and how many can be fed before consuming anything; keep breeding player-activated.
-- **Shared Tool Filters:** bring NeoForge's item/block ID and `#tag` allowlists to Fabric and Forge, with an in-game preview and safe defaults.
-- **Cross-loader game tests:** add automated world tests for permission denial, unloaded chunk boundaries, inventory exhaustion, and pickup through walls on each runnable lane.
+- **0.8 — Anti-Repetition:** Smart Sieve, batch machine input, material counter, bulk transfer, and Crucible Assistant. Optional Ex Nihilo machine support must respect loaded recipes, durability, and output probabilities.
+- **0.9 — Anti-Complexity:** recipe-chain planner, multiblock inspector, machine recipe preview, resource calculator, and production monitor, starting with optional mod adapters rather than hard dependencies.
+- **1.0 — Universal QoL:** crafting queue, inventory deposit, container search, smart crafting, and per-modpack feature configuration.
+- **Additional wishlist:** builder/trowel and line placement, auto-torch and hazard cues, ore pulse, quick-stack, loadout swapping, auto-eat, and low-tech machines remain future work. The proposed long-range helper entity and passive automation need separate performance, protection, and anti-grief designs before implementation.
+- **Safety/test follow-ups:** irrigation and animal-care previews, shared item/tag filters on Fabric and Forge, plus game tests for protection denial, unloaded chunk edges, inventory exhaustion, tree-versus-structure detection, and pickup through walls.
+
+All roadmap entries are proposals, not shipped features. Automation should preserve material costs and recipe probabilities, stay bounded, and avoid unattended world modification unless it has an explicit, player-built machine and permission checks.
 
 ## CurseForge project listing
 

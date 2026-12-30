@@ -19,36 +19,36 @@ public final class RightClickHarvest {
     private RightClickHarvest() {
     }
 
-    public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
+    public static boolean onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
         if (event.getHand() != InteractionHand.MAIN_HAND) {
-            return;
+            return false;
         }
 
         Player player = event.getEntity();
         if (player.isSpectator()) {
-            return;
+            return false;
         }
 
         var level = event.getLevel();
         BlockPos pos = event.getPos();
         BlockState state = level.getBlockState(pos);
         if (!(state.getBlock() instanceof CropBlock crop)) {
-            return;
+            return false;
         }
 
         boolean mayModify = player.mayBuild() && level.mayInteract(player, pos);
         if (!FeaturePolicy.shouldHarvest(CONFIG.isEnabled(Feature.RIGHT_CLICK_HARVEST), true,
                 crop.isMaxAge(state), mayModify)) {
-            return;
+            return false;
         }
         if (!(level instanceof ServerLevel serverLevel)) {
-            return;
+            return false;
         }
 
         Block.dropResources(state, serverLevel, pos, serverLevel.getBlockEntity(pos), player,
                 player.getItemInHand(event.getHand()));
         level.setBlock(pos, crop.getStateForAge(0), Block.UPDATE_ALL);
-        event.setCancellationResult(InteractionResult.SUCCESS);
-        event.setCanceled(true);
+        dev.uniqol.forgecommon.ForgeEventBridge.cancel(event, InteractionResult.SUCCESS);
+        return true;
     }
 }

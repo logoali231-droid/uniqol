@@ -3,6 +3,7 @@ package dev.uniqol.neoforge;
 import dev.uniqol.core.Feature;
 import dev.uniqol.core.FeatureConfig;
 import dev.uniqol.core.FeaturePolicy;
+import dev.uniqol.core.TreeStructurePolicy;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -19,6 +20,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
@@ -49,7 +51,13 @@ public final class TreeFelling {
         }
 
         int maxLogs = UniqolConfig.MAX_TREE_LOGS.get();
-        List<BlockPos> logs = findConnectedLogs(level, player, start, maxLogs);
+        List<BlockPos> connectedLogs = findConnectedLogs(level, player, start, maxLogs);
+        Set<TreeStructurePolicy.Position> treeLogs = identifyNaturalTreeLogs(level, connectedLogs);
+        if (!treeLogs.contains(position(start))) {
+            return;
+        }
+        List<BlockPos> logs = connectedLogs.stream()
+                .filter(pos -> treeLogs.contains(position(pos))).toList();
         int felled = 0;
         for (BlockPos pos : logs) {
             if (axe.isEmpty() || !level.hasChunkAt(pos)) {
@@ -121,5 +129,49 @@ public final class TreeFelling {
         }
 
         return logs;
+    }
+
+    private static Set<TreeStructurePolicy.Position> identifyNaturalTreeLogs(ServerLevel level,
+            List<BlockPos> connectedLogs) {
+        Set<TreeStructurePolicy.Position> positions = new HashSet<>();
+        Set<TreeStructurePolicy.Position> groundedLogs = new HashSet<>();
+        Set<TreeStructurePolicy.Position> naturalLeaves = new HashSet<>();
+        for (BlockPos pos : connectedLogs) {
+            TreeStructurePolicy.Position position = position(pos);
+            positions.add(position);
+            if (isNaturalGround(level.getBlockState(pos.below()))) {
+                groundedLogs.add(position);
+            }
+
+            for (int x = -2; x <= 2; x++) {
+                for (int y = -2; y <= 3; y++) {
+                    for (int z = -2; z <= 2; z++) {
+                        BlockPos leafPos = pos.offset(x, y, z);
+                        if (!level.hasChunkAt(leafPos)) {
+                            continue;
+                        }
+                        BlockState leafState = level.getBlockState(leafPos);
+                        if (leafState.is(BlockTags.LEAVES)
+                                && (!leafState.hasProperty(LeavesBlock.PERSISTENT)
+                                || !leafState.getValue(LeavesBlock.PERSISTENT))) {
+                            naturalLeaves.add(position(leafPos));
+                        }
+                    }
+                }
+            }
+        }
+        return TreeStructurePolicy.selectNaturalTreeLogs(positions, groundedLogs, naturalLeaves);
+    }
+
+    private static boolean isNaturalGround(BlockState state) {
+        return state.is(BlockTags.DIRT) || state.is(BlockTags.SAND)
+                || state.is(Blocks.GRASS_BLOCK) || state.is(Blocks.COARSE_DIRT)
+                || state.is(Blocks.PODZOL) || state.is(Blocks.MYCELIUM)
+                || state.is(Blocks.ROOTED_DIRT) || state.is(Blocks.MUD)
+                || state.is(Blocks.MOSS_BLOCK);
+    }
+
+    private static TreeStructurePolicy.Position position(BlockPos pos) {
+        return new TreeStructurePolicy.Position(pos.getX(), pos.getY(), pos.getZ());
     }
 }

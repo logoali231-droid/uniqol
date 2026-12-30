@@ -4,7 +4,8 @@ import dev.uniqol.forgecommon.ForgeModItems;
 import dev.uniqol.forgecommon.ForagerPouch;
 import dev.uniqol.forgecommon.LivestockHelper;
 import dev.uniqol.forgecommon.SeedSower;
-import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
+import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 
@@ -12,16 +13,13 @@ import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 public final class ForgeUniqol {
     public static final String MOD_ID = "uniqol";
 
-    public ForgeUniqol() {
-        var modEventBus = FMLJavaModLoadingContext.get().getModEventBus();
-        ForgeModItems.ITEMS.register(modEventBus);
-        modEventBus.addListener(ForgeModItems::addToCreativeTab);
-        MinecraftForge.EVENT_BUS.addListener(RightClickHarvest::onRightClickBlock);
-        MinecraftForge.EVENT_BUS.addListener(SeedSower::onRightClickBlock);
-        MinecraftForge.EVENT_BUS.addListener(LivestockHelper::onRightClickItem);
-        MinecraftForge.EVENT_BUS.addListener(ForagerPouch::onRightClickItem);
-        MinecraftForge.EVENT_BUS.addListener(SeedSower::onRightClickBlock);
-        MinecraftForge.EVENT_BUS.addListener(LivestockHelper::onRightClickItem);
-        MinecraftForge.EVENT_BUS.addListener(ForagerPouch::onRightClickItem);
+    public ForgeUniqol(FMLJavaModLoadingContext context) {
+        var modBusGroup = context.getModBusGroup();
+        ForgeModItems.ITEMS.register(modBusGroup);
+        BuildCreativeModeTabContentsEvent.BUS.addListener(ForgeModItems::addToCreativeTab);
+        PlayerInteractEvent.RightClickBlock.BUS.addListener(RightClickHarvest::onRightClickBlock);
+        PlayerInteractEvent.RightClickBlock.BUS.addListener(SeedSower::onRightClickBlock);
+        PlayerInteractEvent.RightClickItem.BUS.addListener(LivestockHelper::onRightClickItem);
+        PlayerInteractEvent.RightClickItem.BUS.addListener(ForagerPouch::onRightClickItem);
     }
 }

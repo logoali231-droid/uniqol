@@ -1,0 +1,11 @@
+{
+  "item.uniqol.seed_sower": "Seed Sower",
+  "item.uniqol.feed_pouch": "Livestock Feed Pouch",
+  "item.uniqol.forager_pouch": "Forager's Pouch",
+  "message.uniqol.seed_sower_no_seed": "No crop seeds found in your inventory.",
+  "message.uniqol.seed_sower_complete": "Planted %s crops.",
+  "message.uniqol.feed_pouch_preview": "Ready to feed %s animals.",
+  "message.uniqol.feed_pouch_complete": "Fed %s animals.",
+  "message.uniqol.forager_preview": "Can collect %s nearby item stacks.",
+  "message.uniqol.forager_used": "Collected nearby item drops."
+}

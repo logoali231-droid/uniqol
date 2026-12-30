@@ -1,0 +1,26 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="All-Rights-Reserved"
+
+[[mods]]
+modId="uniqol"
+version="${file.jarVersion}"
+displayName="Uniqol"
+authors="Uniqol"
+description='''
+Right-click to harvest and replant mature crops. Uniqol QoL features for Minecraft 1.20.1 on Forge.
+'''
+
+[[dependencies.uniqol]]
+modId="forge"
+mandatory=true
+versionRange="[47.4.26,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.uniqol]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.20.1,1.20.2)"
+ordering="NONE"
+side="BOTH"

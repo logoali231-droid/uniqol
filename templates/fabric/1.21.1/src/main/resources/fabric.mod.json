@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "uniqol",
+  "version": "${version}",
+  "name": "Uniqol",
+  "description": "Right-click to harvest and replant mature crops. Uniqol QoL features for Minecraft 1.21.1 on Fabric.",
+  "authors": ["Uniqol"],
+  "license": "All-Rights-Reserved",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "dev.uniqol.fabric.FabricUniqol"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}

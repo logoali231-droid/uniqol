@@ -1,0 +1,53 @@
+plugins {
+    id 'java-library'
+    id 'net.minecraftforge.gradle' version '[7.0.3,8)'
+}
+
+version = '0.2.0'
+group = 'dev.uniqol'
+
+base {
+    archivesName = 'uniqol-forge-1.21.1'
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+    withSourcesJar()
+}
+
+minecraft {
+    mappings channel: 'official', version: minecraft_version
+
+    runs {
+        configureEach {
+            workingDir = layout.projectDirectory.dir('run')
+            mods {
+                uniqol {
+                    source sourceSets.main
+                }
+            }
+        }
+
+        client {}
+
+        server {
+            args '--nogui'
+        }
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation minecraft.dependency("net.minecraftforge:forge:${minecraft_version}-${forge_version}")
+}
+
+sourceSets.main.java.srcDir rootProject.file('../../../src/main/java')
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 21
+}

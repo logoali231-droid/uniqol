@@ -1,0 +1,47 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.152'
+}
+
+version = '0.2.0'
+group = 'dev.uniqol'
+
+base {
+    archivesName = 'uniqol-neoforge-26.1'
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
+    withSourcesJar()
+}
+
+neoForge {
+    enable {
+        version = project.neo_version
+        disableRecompilation = true
+    }
+
+    runs {
+        client {
+            client()
+        }
+
+        server {
+            server()
+        }
+    }
+
+    mods {
+        uniqol {
+            sourceSet sourceSets.main
+        }
+    }
+}
+
+sourceSets.main.java.srcDir rootProject.file('../../../src/main/java')
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 25
+}

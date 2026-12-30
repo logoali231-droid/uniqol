@@ -1,0 +1,13 @@
+{
+  "item.uniqol.farmer_satchel": "Farmer's Satchel",
+  "item.uniqol.hunter_pouch": "Hunter's Pouch",
+  "item.uniqol.field_cook_kit": "Field Cook Kit",
+  "item.uniqol.field_guide": "Uniqol Field Guide (right-click to read)",
+  "guide.uniqol.title": "Uniqol Field Guide — Right-click tools for instructions",
+  "guide.uniqol.tools": "1. Make the tools: Farmer's Satchel = 4 wheat seeds + 2 string; Hunter's Pouch = leather + string + rotten flesh; Field Cook Kit = campfire + flint + stick. The guide recipe is a book + paper.",
+  "guide.uniqol.harvest": "2. Harvest: right-click a mature crop, berry bush, cocoa pod, or nether wart to collect drops and reset it for regrowth. Hold the Farmer's Satchel in your main hand and right-click a mature plant to harvest a 3×3 patch.",
+  "guide.uniqol.woodcutting": "3. Fell a tree: crouch, hold an axe in your main hand, and right-click a log. It fells up to 32 connected logs within 6 blocks and uses axe durability; protected blocks are left alone.",
+  "guide.uniqol.hunting": "4. Gather mob loot: carry the Hunter's Pouch in either hand while you kill a mob. Drops go into your inventory; any overflow stays on the ground.",
+  "guide.uniqol.cooking": "5. Cook on the go: hold the Field Cook Kit in your main hand and right-click air. It cooks the first inventory stack of raw meat, fish, or potatoes, costing 1 coal/charcoal per 8 items (rounded up).",
+  "guide.uniqol.planned": "Not in these builds yet: squat-grow, auto-attack, auto-shield, and stick-operated portable stations are planned ideas, not working features."
+}

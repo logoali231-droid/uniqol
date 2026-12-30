@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    { "item": "minecraft:campfire" },
+    { "item": "minecraft:flint" },
+    { "item": "minecraft:stick" }
+  ],
+  "result": {
+    "id": "uniqol:field_cook_kit",
+    "count": 1
+  }
+}

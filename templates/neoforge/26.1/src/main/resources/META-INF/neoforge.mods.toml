@@ -1,0 +1,26 @@
+modLoader="javafml"
+loaderVersion="[1,)"
+license="All-Rights-Reserved"
+
+[[mods]]
+modId="uniqol"
+version="${file.jarVersion}"
+displayName="Uniqol"
+authors="Uniqol"
+description='''
+Crop harvesting, Farmer's Satchel, bounded tree felling, Hunter's Pouch, Field Cook Kit, and an in-game field guide for Minecraft 26.1 on NeoForge.
+'''
+
+[[dependencies.uniqol]]
+modId="neoforge"
+type="required"
+versionRange="[26.1,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.uniqol]]
+modId="minecraft"
+type="required"
+versionRange="[26.1,26.2)"
+ordering="NONE"
+side="BOTH"

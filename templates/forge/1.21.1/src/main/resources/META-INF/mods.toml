@@ -8,7 +8,7 @@ version="${file.jarVersion}"
 displayName="Uniqol"
 authors="Uniqol"
 description='''
-Right-click mature crops to harvest and replant them with server-side permission checks. A practical crop-harvesting QoL helper for Forge 1.21.1.
+Right-click mature crops to harvest and replant them; craft the Seed Sower, Livestock Feed Pouch, and Forager's Pouch for capped, player-triggered farm helpers on Forge 1.21.1.
 '''
 
 [[dependencies.uniqol]]

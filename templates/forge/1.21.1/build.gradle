@@ -3,7 +3,7 @@ plugins {
     id 'net.minecraftforge.gradle' version '[7.0.3,8)'
 }
 
-version = '0.6.0'
+version = '0.7.0'
 group = 'dev.uniqol'
 
 base {
@@ -47,6 +47,7 @@ dependencies {
 }
 
 sourceSets.main.java.srcDir rootProject.file('../../../src/main/java')
+sourceSets.main.java.srcDir rootProject.file('../common/src/main/java')
 
 tasks.withType(JavaCompile).configureEach {
     options.release = 21

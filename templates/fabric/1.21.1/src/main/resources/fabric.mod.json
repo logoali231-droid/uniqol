@@ -3,7 +3,7 @@
   "id": "uniqol",
   "version": "${version}",
   "name": "Uniqol",
-  "description": "Right-click mature crops to harvest and replant them. A lightweight, practical quality-of-life helper for Fabric 1.21.1.",
+  "description": "Player-triggered crop harvesting, patch planting, livestock feeding, and visible-drop collection for Fabric 1.21.1.",
   "authors": ["Uniqol"],
   "license": "All-Rights-Reserved",
   "environment": "*",

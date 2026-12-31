@@ -16,6 +16,10 @@ public final class ForgeModItems {
             () -> new Item(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> FORAGER_POUCH = ITEMS.register("forager_pouch",
             () -> new Item(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> FARMER_SATCHEL = ITEMS.register("farmer_satchel",
+            () -> new Item(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> FIELD_GUIDE = ITEMS.register("field_guide",
+            () -> new Item(new Item.Properties().stacksTo(1)));
 
     private ForgeModItems() {
     }
@@ -25,6 +29,8 @@ public final class ForgeModItems {
             event.accept(SEED_SOWER.get());
             event.accept(FEED_POUCH.get());
             event.accept(FORAGER_POUCH.get());
+            event.accept(FARMER_SATCHEL.get());
+            event.accept(FIELD_GUIDE.get());
         }
     }
 }

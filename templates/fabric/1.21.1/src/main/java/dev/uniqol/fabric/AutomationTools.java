@@ -92,6 +92,9 @@ public final class AutomationTools {
 
     public static TypedActionResult<ItemStack> useItem(PlayerEntity player, World world, Hand hand) {
         ItemStack held = player.getStackInHand(hand);
+        if (hand == Hand.MAIN_HAND && held.isOf(ModItems.FIELD_GUIDE)) {
+            return FieldGuide.use(player, world, held);
+        }
         if (hand != Hand.MAIN_HAND || !(world instanceof ServerWorld serverWorld)
                 || player.isSpectator() || !world.canPlayerModifyAt(player, player.getBlockPos())) {
             return TypedActionResult.pass(held);

@@ -80,6 +80,7 @@ public final class MobLootCollection {
 
     public static void onPlayerLogout(PlayerEvent.PlayerLoggedOutEvent event) {
         CONTAINER_TARGETS.remove(event.getEntity().getUUID());
+        FieldGuide.clearPlayer(event.getEntity().getUUID());
         CropPreferences.clear(event.getEntity().getUUID());
         SurvivalHelpers.clearPlayer(event.getEntity().getUUID());
     }

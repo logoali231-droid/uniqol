@@ -11,6 +11,8 @@ public final class ModItems {
     public static final Item SEED_SOWER = register("seed_sower");
     public static final Item FEED_POUCH = register("feed_pouch");
     public static final Item FORAGER_POUCH = register("forager_pouch");
+    public static final Item FARMER_SATCHEL = register("farmer_satchel");
+    public static final Item FIELD_GUIDE = register("field_guide");
 
     private ModItems() {
     }
@@ -25,6 +27,8 @@ public final class ModItems {
             entries.add(SEED_SOWER);
             entries.add(FEED_POUCH);
             entries.add(FORAGER_POUCH);
+            entries.add(FARMER_SATCHEL);
+            entries.add(FIELD_GUIDE);
         });
     }
 }

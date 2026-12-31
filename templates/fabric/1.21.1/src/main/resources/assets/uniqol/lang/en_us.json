@@ -7,5 +7,22 @@
   "message.uniqol.feed_pouch_preview": "Ready to feed %s animals.",
   "message.uniqol.feed_pouch_complete": "Fed %s animals.",
   "message.uniqol.forager_preview": "Can collect %s nearby item stacks.",
-  "message.uniqol.forager_used": "Collected nearby item drops."
+  "message.uniqol.forager_used": "Collected nearby item drops.",
+  "item.uniqol.farmer_satchel": "Farmer's Satchel",
+  "item.uniqol.field_guide": "Uniqol Field Guide",
+  "message.uniqol.satchel_harvested": "Harvested and replanted %s nearby crops.",
+  "message.uniqol.tree_felled": "Felled %s tree logs.",
+  "message.uniqol.ores_mined": "Mined %s connected ore blocks.",
+  "guide.uniqol.page": "Uniqol Field Guide — page %s of %s",
+  "guide.uniqol.navigation": "Right-click for the next page; crouch-right-click for the previous page.",
+  "guide.uniqol.start": "Welcome! Craft the guide with one book and one paper. This edition includes right-click harvesting, the Seed Sower, Livestock Feed Pouch, Forager's Pouch, Farmer's Satchel, bounded tree felling, and ore-vein gathering.",
+  "guide.uniqol.harvest": "Right-click a mature vanilla crop with an empty hand or ordinary item to harvest its drops and replant it. Only mature standard CropBlock crops are supported by this basic action.",
+  "guide.uniqol.seed_sower": "Seed Sower: carry a crop seed, crouch, and right-click farmland while holding the sower. It plants up to nine of that crop around the clicked block, consumes seeds from your inventory, and respects edit permissions.",
+  "guide.uniqol.livestock": "Livestock Feed Pouch: right-click with food in your inventory to feed nearby breed-ready animals that accept that food. Crouch-right-click to preview; each animal receives only food it can eat.",
+  "guide.uniqol.forager": "Forager's Pouch: right-click to help collect visible nearby item drops. Crouch-right-click previews eligible stacks. Vanilla pickup delay, ownership, inventory space, and pickup checks still apply.",
+  "guide.uniqol.satchel": "Farmer's Satchel: hold it and right-click a mature crop to harvest and replant eligible crops in a 3×3 area. Mature berries, cocoa, and nether wart are included. Drops stay in the world for normal pickup.",
+  "guide.uniqol.woodcutting": "Tree felling: crouch, hold an axe, and right-click a log. The helper is limited to 32 connected logs in a short radius, consumes axe durability, and requires a grounded trunk with a natural leaf canopy; player-built log structures without that shape are ignored.",
+  "guide.uniqol.mining": "Ore-vein gathering: crouch, hold a pickaxe, and right-click an ore. Up to 16 connected blocks tagged as ores are mined if the pickaxe can harvest them. Tool durability and block permissions apply.",
+  "guide.uniqol.safety": "Safety: these actions only run on the server, require permission to change every affected block, and never search or modify unloaded chunks. If a region-protection mod denies edits, Uniqol skips those blocks.",
+  "guide.uniqol.limits": "This Fabric edition uses fixed conservative limits and has no NeoForge configuration screen, Ore Miner companion, portable stations, combat controls, or mod-specific machine adapters. Right-click/crouch-right-click the guide to navigate; page position resets when you disconnect."
 }

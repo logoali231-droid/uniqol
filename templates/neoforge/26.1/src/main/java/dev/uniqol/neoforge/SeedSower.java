@@ -26,7 +26,8 @@ public final class SeedSower {
         }
 
         Player player = event.getEntity();
-        if (!player.isCrouching() || player.isSpectator() || !player.mayBuild()
+        if (!UniqolConfig.SEED_SOWER_ENABLED.get()
+                || !player.isCrouching() || player.isSpectator() || !player.mayBuild()
                 || !player.getMainHandItem().is(ModItems.SEED_SOWER.get())) {
             return;
         }

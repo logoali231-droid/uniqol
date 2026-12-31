@@ -21,7 +21,8 @@ public final class PantryPlanner {
     }
 
     public static void onRightClickItem(PlayerInteractEvent.RightClickItem event) {
-        if (event.getHand() != InteractionHand.MAIN_HAND
+        if (!UniqolConfig.PANTRY_PLANNER_ENABLED.get()
+                || event.getHand() != InteractionHand.MAIN_HAND
                 || !(event.getLevel() instanceof ServerLevel level)
                 || !event.getItemStack().is(ModItems.PANTRY_PLANNER.get())) {
             return;

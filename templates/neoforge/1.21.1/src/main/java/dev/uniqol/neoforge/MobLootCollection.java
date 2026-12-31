@@ -27,7 +27,8 @@ public final class MobLootCollection {
     }
 
     public static void onLivingDrops(LivingDropsEvent event) {
-        if (event.getEntity() instanceof Player
+        if (!UniqolConfig.HUNTER_POUCH_ENABLED.get()
+                || event.getEntity() instanceof Player
                 || !(event.getSource().getEntity() instanceof ServerPlayer player)) {
             return;
         }
@@ -58,7 +59,8 @@ public final class MobLootCollection {
     }
 
     public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
-        if (!(event.getLevel() instanceof ServerLevel level)) {
+        if (!UniqolConfig.HUNTER_POUCH_ENABLED.get()
+                || !(event.getLevel() instanceof ServerLevel level)) {
             return;
         }
 

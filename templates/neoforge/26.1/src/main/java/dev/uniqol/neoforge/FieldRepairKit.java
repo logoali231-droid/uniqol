@@ -17,7 +17,8 @@ public final class FieldRepairKit {
     }
 
     public static void onRightClickItem(PlayerInteractEvent.RightClickItem event) {
-        if (event.getHand() != InteractionHand.MAIN_HAND
+        if (!UniqolConfig.FIELD_REPAIR_KIT_ENABLED.get()
+                || event.getHand() != InteractionHand.MAIN_HAND
                 || !(event.getLevel() instanceof ServerLevel)
                 || !event.getItemStack().is(ModItems.FIELD_REPAIR_KIT.get())) {
             return;

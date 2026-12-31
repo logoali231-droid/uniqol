@@ -2,6 +2,8 @@
 
 Uniqol is a template-driven Minecraft QoL mod project. Its shared Java core holds feature policy and target compatibility metadata; the Minecraft-facing modules are kept separate because Fabric, Forge, and NeoForge APIs, mappings, and Java requirements change between releases.
 
+Current project release: `1.0.0`.
+
 ## Features in playable builds
 
 - **Right-click harvest:** available on Fabric 1.21.1, Forge 1.20.1/1.21.1/26.1, and NeoForge 1.21.1/26.1. Right-click a mature crop to harvest and replant it.
@@ -12,11 +14,18 @@ Uniqol is a template-driven Minecraft QoL mod project. Its shared Java core hold
 - **Additional task helpers (NeoForge 1.21.1 and 26.1 only):** the Forager's Pouch supports configurable item filters; the Fishing Helper cues on a bite and reports catches without reeling automatically.
 - **Repair and food planning (NeoForge 1.21.1 and 26.1 only):** the Field Repair Kit previews native-compatible materials and repairs on activation, while the Pantry Planner reports carried ingredients and fuel needs for loaded smoking/smelting food recipes without consuming anything. A configurable reminder warns about nearly broken hotbar tools when the repair kit is carried.
 - **Survival and control helpers (NeoForge 1.21.1 and 26.1 only):** the low-health reminder is on by default; hotbar restocking, bone-meal-powered crouch growth, repeat attack, and shield assist are configurable. Combat helpers are disabled by default, target hostile mobs only, and use rebindable G/H keys; their toggles are client-local because the controls run on the client.
+- **Pathfinding Ore Miner (NeoForge 1.21.1 and 26.1 only):** craft the whistle, carry a pickaxe, and right-click to deploy one nearby owner-bound miner. It scans every 10 seconds in a bounded radius, spreads at most 128 block checks and two candidate-path checks across a server tick, and ranks reachable ores by value, distance, and recent failures. It routes to safe, visible adjacent mining positions, stages long trips, and recovers from stalls by replanning, trying another approach, then cooling down the blocked destination; door opening and swimming are enabled, but fence traversal stays off. It only mines when the transferred pickaxe is suitable and the owner may edit the block. Crouch-right-click the whistle within 64 blocks to recall it and get the pickaxe back; the miner ignores all damage.
 - **Uniqol Field Guide (NeoForge 1.21.1 and 26.1 only):** right-click the craftable book for step-by-step instructions, configuration guidance, station use, and controls.
 
-NeoForge gameplay settings are in `uniqol-server.toml` (the world's `serverconfig` folder on dedicated servers). Satchel and Seed Sower radii, seed planting cap, livestock range/cap, Forager's Pouch range/cap/filter, and crop/pouch filters are configurable; filters accept registry IDs or `#namespace:tag` allowlists. Tree/ore caps, seed reservation, squat growth, linked-container range, repair warnings, Create recipe integration, low-health reminders, and hotbar restocking are also configurable there. The Create milling/crushing bridge is off by default and processes only single, guaranteed outputs. Auto-attack and auto-shield are client settings in `uniqol-client.toml`, not server-enforced options. Crop preferences and a Hunter's Pouch container link last for the current player session; crouch-right-click a different crop or container to change them. Fabric and Forge currently use fixed limits for the three shared early-game tools.
+NeoForge has a friendly in-game configuration screen: open the Mods page, select Uniqol, then choose Config. Settings are grouped into Farming, Livestock, Foraging, Gathering, Hunting, Survival and Helpers, Portable Stations, Mod Compatibility, and Combat Controls. Use the toggles to enable or disable each helper and adjust its available range, cap, or allowlist. World/server settings can be changed in single-player or by the server owner; when connected to someone else's server, server-owned options are read-only. Client-only repeat-attack and shield-assist controls are kept separate. The same settings remain available in `uniqol-server.toml` and `uniqol-client.toml` for manual administration. Crop preferences and a Hunter's Pouch container link last for the current player session. Fabric and Forge currently use fixed limits for their shared early-game tools and do not yet include this NeoForge configuration screen.
 
-Farmer's Satchel, woodcutting/ore gathering, mob-loot collection, cooking, portable stations, fishing cues, repairs, pantry previews, survival helpers, combat controls, and optional cross-mod integrations remain NeoForge 1.21.1/26.1-only. Fabric 1.20.1/26.1 profiles currently contain compatibility metadata only.
+## Anti-grind and GregTech coverage
+
+Uniqol's current anti-grind features reduce repetitive actions without making materials or outputs free: bounded crop harvesting/replanting, seed planting and livestock feeding from carried items, pickup assistance, tree/ore gathering that consumes tool durability, recipe-based batch cooking/smelting with fuel or energy costs, hotbar restocking, repair previews, and a slow bounded Ore Miner that uses the player's pickaxe. Filters use registry IDs and tags, while portable processing follows loaded Minecraft furnace/smoker recipes.
+
+There is **no dedicated GregTech integration yet**. The Field Kiln's energy capability can accept energy from compatible mods, and the optional Create bridge handles a narrow set of guaranteed single-output recipes, but Uniqol does not currently inspect GregTech machines or multiblocks, plan GregTech recipe chains, insert batches into GregTech machines, or integrate with Ex Nihilo, Thermal, or Mekanism APIs. Those are future adapter ideas; no GregTech or Ex Nihilo compatibility should be assumed from generic tag/capability support.
+
+Farmer's Satchel, woodcutting/ore gathering, the pathfinding Ore Miner, mob-loot collection, cooking, portable stations, fishing cues, repairs, pantry previews, survival helpers, combat controls, and optional cross-mod integrations remain NeoForge 1.21.1/26.1-only. Fabric 1.20.1/26.1 profiles currently contain compatibility metadata only.
 
 ## Cross-mod interoperability
 
@@ -25,12 +34,12 @@ Farmer's Satchel, woodcutting/ore gathering, mob-loot collection, cooking, porta
 - Create ores are vein-mineable when tagged in a recognized ore tag. If Create is installed and the server enables `create_recipe_bridge`, the Field Kiln can run Create milling/crushing recipes that have exactly one guaranteed output; chance-based or multi-output recipes remain for Create machinery.
 - The Field Guide reports optional Create detection, active filter counts, capability/recipe support, and common reasons items or blocks may be rejected.
 
-## Proposed roadmap (not implemented)
+## Future roadmap (not implemented)
 
-- **0.8 — Anti-Repetition:** Smart Sieve, batch machine input, material counter, bulk transfer, and Crucible Assistant. Optional Ex Nihilo machine support must respect loaded recipes, durability, and output probabilities.
-- **0.9 — Anti-Complexity:** recipe-chain planner, multiblock inspector, machine recipe preview, resource calculator, and production monitor, starting with optional mod adapters rather than hard dependencies.
-- **1.0 — Universal QoL:** crafting queue, inventory deposit, container search, smart crafting, and per-modpack feature configuration.
-- **Additional wishlist:** builder/trowel and line placement, auto-torch and hazard cues, ore pulse, quick-stack, loadout swapping, auto-eat, and low-tech machines remain future work. The proposed long-range helper entity and passive automation need separate performance, protection, and anti-grief designs before implementation.
+- **Anti-Repetition:** Smart Sieve, batch machine input, material counter, bulk transfer, and Crucible Assistant. Optional Ex Nihilo machine support must respect loaded recipes, durability, and output probabilities.
+- **Anti-Complexity:** recipe-chain planner, multiblock inspector, machine recipe preview, resource calculator, and production monitor, starting with optional mod adapters rather than hard dependencies.
+- **Universal QoL:** crafting queue, inventory deposit, container search, smart crafting, and per-modpack feature configuration.
+- **Additional wishlist:** builder/trowel and line placement, auto-torch and hazard cues, ore pulse, quick-stack, loadout swapping, auto-eat, and low-tech machines remain future work. Multi-chunk mining, tunneling, and autonomous helper companions are still out of scope; the current Ore Miner stays within its loaded, bounded scan area and does not break intervening blocks.
 - **Safety/test follow-ups:** irrigation and animal-care previews, shared item/tag filters on Fabric and Forge, plus game tests for protection denial, unloaded chunk edges, inventory exhaustion, tree-versus-structure detection, and pickup through walls.
 
 All roadmap entries are proposals, not shipped features. Automation should preserve material costs and recipe probabilities, stay bounded, and avoid unattended world modification unless it has an explicit, player-built machine and permission checks.
@@ -56,7 +65,7 @@ NeoForge 1.20.1 is retained as a historical compatibility profile only; the runn
 
 ## Project status
 
-The root Gradle build validates the version-neutral policy core and compatibility catalog without loading Minecraft runtime dependencies. Fabric 1.21.1, Forge 1.20.1/1.21.1/26.1, and NeoForge 1.21.1/26.1 have mature-crop harvesting plus the Seed Sower, Livestock Feed Pouch, and Forager's Pouch. NeoForge 1.21.1 and 26.1 additionally include configurable crop preferences, fishing cues, repairs, pantry previews, tree/ore, mob-loot, cooking, portable crafting, growth, survival, combat, and cross-mod capability/recipe helpers. Fabric 1.20.1 and 26.1 remain compatibility metadata profiles.
+The root Gradle build validates the version-neutral policy core and compatibility catalog without loading Minecraft runtime dependencies. Fabric 1.21.1, Forge 1.20.1/1.21.1/26.1, and NeoForge 1.21.1/26.1 have mature-crop harvesting plus the Seed Sower, Livestock Feed Pouch, and Forager's Pouch. NeoForge 1.21.1 and 26.1 additionally include the localized feature configuration screen, pathfinding Ore Miner, configurable crop preferences, fishing cues, repairs, pantry previews, tree/ore, mob-loot, cooking, portable crafting, growth, survival, combat, and cross-mod capability/recipe helpers. Fabric 1.20.1 and 26.1 remain compatibility metadata profiles.
 
 Run the shared-core checks with:
 

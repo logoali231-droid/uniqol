@@ -44,6 +44,10 @@ public final class RightClickHarvest {
         }
 
         boolean satchelHeld = player.getItemInHand(event.getHand()).is(ModItems.FARMER_SATCHEL.get());
+        if ((satchelHeld && !UniqolConfig.FARMER_SATCHEL_ENABLED.get())
+                || (!satchelHeld && !UniqolConfig.RIGHT_CLICK_HARVEST_ENABLED.get())) {
+            return;
+        }
         boolean areaHarvest = satchelHeld && CONFIG.isEnabled(Feature.EARLY_AUTOMATION);
         if (areaHarvest && player.isCrouching() && replantedState(level.getBlockState(pos)) != null) {
             CropPreferences.toggle(player, level.getBlockState(pos).getBlock());

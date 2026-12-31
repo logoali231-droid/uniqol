@@ -25,7 +25,8 @@ public final class PortableSmelting {
     }
 
     public static void onRightClickItem(PlayerInteractEvent.RightClickItem event) {
-        if (!(event.getLevel() instanceof ServerLevel level)
+        if (!UniqolConfig.FIELD_KILN_ENABLED.get()
+                || !(event.getLevel() instanceof ServerLevel level)
                 || !event.getItemStack().is(ModItems.FIELD_KILN.get())) {
             return;
         }

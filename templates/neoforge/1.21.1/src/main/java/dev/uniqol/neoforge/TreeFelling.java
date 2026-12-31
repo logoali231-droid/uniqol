@@ -37,7 +37,8 @@ public final class TreeFelling {
         }
 
         Player player = event.getEntity();
-        if (player.isSpectator() || !(event.getLevel() instanceof ServerLevel level)) {
+        if (!UniqolConfig.TREE_FELLING_ENABLED.get()
+                || player.isSpectator() || !(event.getLevel() instanceof ServerLevel level)) {
             return;
         }
 

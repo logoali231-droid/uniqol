@@ -32,6 +32,8 @@ public final class ModItems {
             ITEMS.registerItem("field_repair_kit", properties -> new Item(properties.stacksTo(1)));
     public static final DeferredItem<Item> PANTRY_PLANNER =
             ITEMS.registerItem("pantry_planner", properties -> new Item(properties.stacksTo(1)));
+    public static final DeferredItem<Item> ORE_MINER_WHISTLE =
+            ITEMS.registerItem("ore_miner_whistle", properties -> new OreMinerWhistleItem(properties.stacksTo(1)));
 
     private ModItems() {
     }
@@ -50,6 +52,7 @@ public final class ModItems {
             event.accept(FISHING_HELPER.get());
             event.accept(FIELD_REPAIR_KIT.get());
             event.accept(PANTRY_PLANNER.get());
+            event.accept(ORE_MINER_WHISTLE.get());
         }
     }
 }

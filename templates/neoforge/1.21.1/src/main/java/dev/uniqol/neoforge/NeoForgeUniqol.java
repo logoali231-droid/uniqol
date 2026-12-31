@@ -1,9 +1,12 @@
 package dev.uniqol.neoforge;
 
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.api.distmarker.Dist;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.client.gui.ConfigurationScreen;
+import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 
 @Mod(NeoForgeUniqol.MOD_ID)
 public final class NeoForgeUniqol {
@@ -12,6 +15,7 @@ public final class NeoForgeUniqol {
     public NeoForgeUniqol(IEventBus modEventBus, ModContainer modContainer) {
         UniqolConfig.register(modContainer);
         ModItems.ITEMS.register(modEventBus);
+        ModEntities.ENTITY_TYPES.register(modEventBus);
         modEventBus.addListener(FieldKilnEnergy::registerCapabilities);
         modEventBus.addListener(ModItems::addToCreativeTab);
         NeoForge.EVENT_BUS.addListener(RightClickHarvest::onRightClickBlock);
@@ -33,5 +37,13 @@ public final class NeoForgeUniqol {
         NeoForge.EVENT_BUS.addListener(FieldGuide::onRightClickItem);
         NeoForge.EVENT_BUS.addListener(PortableStations::onRightClickItem);
         NeoForge.EVENT_BUS.addListener(PortableSmelting::onRightClickItem);
+        NeoForge.EVENT_BUS.addListener(OreMinerWhistleItem::onRightClickItem);
+    }
+
+    @Mod(value = NeoForgeUniqol.MOD_ID, dist = Dist.CLIENT)
+    public static final class ClientConfig {
+        public ClientConfig(ModContainer modContainer) {
+            modContainer.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
+        }
     }
 }

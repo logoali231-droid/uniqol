@@ -13,7 +13,8 @@ public final class PortableStations {
     }
 
     public static void onRightClickItem(PlayerInteractEvent.RightClickItem event) {
-        if (!event.getItemStack().is(ModItems.PORTABLE_WORKBENCH.get())
+        if (!UniqolConfig.PORTABLE_WORKBENCH_ENABLED.get()
+                || !event.getItemStack().is(ModItems.PORTABLE_WORKBENCH.get())
                 || !(event.getEntity() instanceof ServerPlayer player)) {
             return;
         }

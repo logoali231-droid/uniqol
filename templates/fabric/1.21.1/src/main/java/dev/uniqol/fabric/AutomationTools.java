@@ -1,6 +1,7 @@
 package dev.uniqol.fabric;
 
 import dev.uniqol.core.FeaturePolicy;
+import dev.uniqol.core.LivestockFeedPolicy;
 import java.util.Comparator;
 import java.util.List;
 import net.minecraft.block.Block;
@@ -109,42 +110,28 @@ public final class AutomationTools {
     private static void useFeedPouch(PlayerEntity player, ServerWorld world) {
         List<AnimalEntity> animals = world.getEntitiesByClass(AnimalEntity.class,
                         player.getBoundingBox().expand(FEED_RANGE), animal -> animal.isAlive()
-                                && !animal.isInLove()
+                                && animal.isReadyToBreed()
                                 && player.squaredDistanceTo(animal) <= (double) FEED_RANGE * FEED_RANGE
                                 && world.canPlayerModifyAt(player, animal.getBlockPos()))
                 .stream().sorted(Comparator.comparingDouble(player::squaredDistanceTo)).toList();
         int[] available = foodCounts(player);
-        int maxToFeed = FeaturePolicy.boundedBatchCount(animals.size(),
-                totalFeedForAnimals(player, animals, available), MAX_ANIMALS);
+        List<LivestockFeedPolicy.FeedAssignment> feedPlan = LivestockFeedPolicy.plan(
+                available, animals.size(), MAX_ANIMALS, (animalIndex, slot) -> {
+                    ItemStack stack = stackAt(player, slot);
+                    return !stack.isEmpty() && animals.get(animalIndex).isBreedingItem(stack);
+                });
         if (player.isSneaking()) {
-            int preview = 0;
-            for (AnimalEntity animal : animals) {
-                if (preview >= maxToFeed) {
-                    break;
-                }
-                int slot = findFoodSlot(player, animal, available);
-                if (slot >= 0) {
-                    available[slot]--;
-                    preview++;
-                }
-            }
-            player.sendMessage(Text.translatable("message.uniqol.feed_pouch_preview", preview), true);
+            player.sendMessage(Text.translatable("message.uniqol.feed_pouch_preview", feedPlan.size()), true);
             return;
         }
 
         int fed = 0;
-        for (AnimalEntity animal : animals) {
-            if (fed >= maxToFeed) {
-                break;
-            }
-            int slot = findFoodSlot(player, animal, available);
-            if (slot < 0) {
-                continue;
-            }
+        for (LivestockFeedPolicy.FeedAssignment assignment : feedPlan) {
+            AnimalEntity animal = animals.get(assignment.animalIndex());
+            int slot = assignment.inventorySlot();
             ItemStack food = stackAt(player, slot);
             animal.lovePlayer(player);
             food.decrement(1);
-            available[slot]--;
             fed++;
         }
         player.getInventory().markDirty();
@@ -217,26 +204,6 @@ public final class AutomationTools {
         return counts;
     }
 
-    private static int findFoodSlot(PlayerEntity player, AnimalEntity animal, int[] available) {
-        for (int slot = 0; slot < available.length; slot++) {
-            ItemStack stack = stackAt(player, slot);
-            if (available[slot] > 0 && !stack.isEmpty() && animal.isBreedingItem(stack)) {
-                return slot;
-            }
-        }
-        return -1;
-    }
-
-    private static int totalFeedForAnimals(PlayerEntity player, List<AnimalEntity> animals, int[] available) {
-        int total = 0;
-        for (int slot = 0; slot < available.length; slot++) {
-            ItemStack stack = stackAt(player, slot);
-            if (!stack.isEmpty() && animals.stream().anyMatch(animal -> animal.isBreedingItem(stack))) {
-                total += available[slot];
-            }
-        }
-        return total;
-    }
 
     private static ItemStack stackAt(PlayerEntity player, int slot) {
         int inventorySize = player.getInventory().size();

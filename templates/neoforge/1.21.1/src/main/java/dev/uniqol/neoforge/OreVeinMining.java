@@ -38,7 +38,8 @@ public final class OreVeinMining {
         }
 
         Player player = event.getEntity();
-        if (player.isSpectator() || !(event.getLevel() instanceof ServerLevel level)) {
+        if (!UniqolConfig.ORE_VEIN_MINING_ENABLED.get()
+                || player.isSpectator() || !(event.getLevel() instanceof ServerLevel level)) {
             return;
         }
 

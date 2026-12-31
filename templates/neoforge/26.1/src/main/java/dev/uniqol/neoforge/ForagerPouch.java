@@ -20,7 +20,8 @@ public final class ForagerPouch {
     }
 
     public static void onRightClickItem(PlayerInteractEvent.RightClickItem event) {
-        if (event.getHand() != InteractionHand.MAIN_HAND
+        if (!UniqolConfig.FORAGER_POUCH_ENABLED.get()
+                || event.getHand() != InteractionHand.MAIN_HAND
                 || !(event.getLevel() instanceof ServerLevel level)
                 || !event.getItemStack().is(ModItems.FORAGER_POUCH.get())) {
             return;

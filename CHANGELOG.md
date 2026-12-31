@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.0.0 - 2026-12-30
+
+- Release the current six runnable Fabric, Forge, and NeoForge targets as version 1.0.0.
+- Fix livestock feeding so animals without a matching carried food do not block later compatible animals; use the same bounded assignments for previews and feeding.
+- Feed only breed-ready animals on Fabric, and cap each NeoForge miner's remembered blocked destinations at 256 entries.
+
+## 0.8.0 - 2026-12-30
+
+- Add an owner-bound NeoForge Ore Miner whistle with a pathfinding miner for 1.21.1 and 26.1.
+- Run scans every 200 server ticks, cap work at 128 block checks per tick, and make the miner immune to all damage.
+- Rank multiple reachable ore targets, require safe adjacent mining approaches, stage long routes, and recover from stalls with retries, alternative approaches, and logged temporary destination backoff.
+- Require reachable visible ore, the transferred pickaxe's tool tier and durability, and owner build permission; add whistle recall and config for radius/ore filters.
+- Add NeoForge's in-game configuration screen with localized, categorized toggles and bounded settings for the available feature set.
+- Align the root project and all six runnable target artifacts on version 0.8.0.
+
 ## 0.7.0 - 2026-12-30
 
 - Port Seed Sower, Livestock Feed Pouch, and Forager's Pouch to Fabric 1.21.1 and Forge 1.20.1, 1.21.1, and 26.1.

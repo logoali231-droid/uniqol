@@ -23,7 +23,8 @@ public final class FishingHelper {
 
     public static void onItemFished(ItemFishedEvent event) {
         Player player = event.getEntity();
-        if (!player.getMainHandItem().is(ModItems.FISHING_HELPER.get())
+        if (!UniqolConfig.FISHING_HELPER_ENABLED.get()
+                || !player.getMainHandItem().is(ModItems.FISHING_HELPER.get())
                 && !player.getOffhandItem().is(ModItems.FISHING_HELPER.get())) {
             return;
         }
@@ -36,6 +37,10 @@ public final class FishingHelper {
 
     public static void onPlayerTick(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
+        if (!UniqolConfig.FISHING_HELPER_ENABLED.get()) {
+            ALERTED_PLAYERS.remove(player.getUUID());
             return;
         }
         FishingHook hook = player.fishing;
@@ -57,8 +62,9 @@ public final class FishingHelper {
     }
 
     private static boolean hasHelper(Player player) {
-        return player.getMainHandItem().is(ModItems.FISHING_HELPER.get())
-                || player.getOffhandItem().is(ModItems.FISHING_HELPER.get());
+        return UniqolConfig.FISHING_HELPER_ENABLED.get()
+                && (player.getMainHandItem().is(ModItems.FISHING_HELPER.get())
+                || player.getOffhandItem().is(ModItems.FISHING_HELPER.get()));
     }
 
     @SuppressWarnings("unchecked")

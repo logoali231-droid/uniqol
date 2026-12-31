@@ -27,6 +27,7 @@ public final class FieldGuide {
             Component.translatable("guide.uniqol.stations").withStyle(ChatFormatting.YELLOW),
             Component.translatable("guide.uniqol.survival").withStyle(ChatFormatting.YELLOW),
             Component.translatable("guide.uniqol.growth").withStyle(ChatFormatting.YELLOW),
+            Component.translatable("guide.uniqol.ore_miner").withStyle(ChatFormatting.YELLOW),
             Component.translatable("guide.uniqol.controls").withStyle(ChatFormatting.YELLOW));
 
     private FieldGuide() {

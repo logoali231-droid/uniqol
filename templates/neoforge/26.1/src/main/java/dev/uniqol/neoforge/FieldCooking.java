@@ -26,7 +26,8 @@ public final class FieldCooking {
     }
 
     public static void onRightClickItem(PlayerInteractEvent.RightClickItem event) {
-        if (event.getHand() != InteractionHand.MAIN_HAND
+        if (!UniqolConfig.FIELD_COOK_KIT_ENABLED.get()
+                || event.getHand() != InteractionHand.MAIN_HAND
                 || !(event.getLevel() instanceof ServerLevel level)) {
             return;
         }

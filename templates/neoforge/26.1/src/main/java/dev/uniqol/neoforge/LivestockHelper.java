@@ -1,6 +1,6 @@
 package dev.uniqol.neoforge;
 
-import dev.uniqol.core.FeaturePolicy;
+import dev.uniqol.core.LivestockFeedPolicy;
 import java.util.Comparator;
 import java.util.List;
 import net.minecraft.network.chat.Component;
@@ -18,7 +18,8 @@ public final class LivestockHelper {
     }
 
     public static void onRightClickItem(PlayerInteractEvent.RightClickItem event) {
-        if (event.getHand() != InteractionHand.MAIN_HAND
+        if (!UniqolConfig.LIVESTOCK_HELPER_ENABLED.get()
+                || event.getHand() != InteractionHand.MAIN_HAND
                 || !(event.getLevel() instanceof ServerLevel level)
                 || !event.getItemStack().is(ModItems.FEED_POUCH.get())) {
             return;
@@ -39,40 +40,26 @@ public final class LivestockHelper {
                 .stream().sorted(Comparator.comparingDouble(player::distanceToSqr)).toList();
         Inventory inventory = player.getInventory();
         int[] available = foodCounts(player);
-        int maxToFeed = FeaturePolicy.boundedBatchCount(animals.size(),
-                totalFeedForAnimals(player, animals, available), limit);
+        List<LivestockFeedPolicy.FeedAssignment> feedPlan = LivestockFeedPolicy.plan(
+                available, animals.size(), limit, (animalIndex, slot) -> {
+                    ItemStack stack = stackAt(player, slot);
+                    return !stack.isEmpty() && animals.get(animalIndex).isFood(stack);
+                });
 
         if (player.isShiftKeyDown()) {
-            int preview = 0;
-            for (Animal animal : animals) {
-                if (preview >= maxToFeed) {
-                    break;
-                }
-                int slot = findFoodSlot(player, animal, available);
-                if (slot >= 0) {
-                    available[slot]--;
-                    preview++;
-                }
-            }
-            player.sendSystemMessage(Component.translatable("message.uniqol.feed_pouch_preview", preview));
+            player.sendSystemMessage(Component.translatable("message.uniqol.feed_pouch_preview", feedPlan.size()));
             event.setCancellationResult(InteractionResult.SUCCESS);
             event.setCanceled(true);
             return;
         }
 
         int fed = 0;
-        for (Animal animal : animals) {
-            if (fed >= maxToFeed) {
-                break;
-            }
-            int slot = findFoodSlot(player, animal, available);
-            if (slot < 0) {
-                break;
-            }
+        for (LivestockFeedPolicy.FeedAssignment assignment : feedPlan) {
+            Animal animal = animals.get(assignment.animalIndex());
+            int slot = assignment.inventorySlot();
             ItemStack food = stackAt(player, slot);
             animal.setInLove(player);
             food.shrink(1);
-            available[slot]--;
             if (food.isEmpty() && slot < inventory.getContainerSize()) {
                 inventory.setItem(slot, ItemStack.EMPTY);
             }
@@ -93,26 +80,6 @@ public final class LivestockHelper {
         return counts;
     }
 
-    private static int findFoodSlot(Player player, Animal animal, int[] available) {
-        for (int slot = 0; slot < available.length; slot++) {
-            ItemStack stack = stackAt(player, slot);
-            if (available[slot] > 0 && !stack.isEmpty() && animal.isFood(stack)) {
-                return slot;
-            }
-        }
-        return -1;
-    }
-
-    private static int totalFeedForAnimals(Player player, List<Animal> animals, int[] available) {
-        int total = 0;
-        for (int slot = 0; slot < available.length; slot++) {
-            ItemStack stack = stackAt(player, slot);
-            if (!stack.isEmpty() && animals.stream().anyMatch(animal -> animal.isFood(stack))) {
-                total += available[slot];
-            }
-        }
-        return total;
-    }
 
     private static ItemStack stackAt(Player player, int slot) {
         int inventorySize = player.getInventory().getContainerSize();

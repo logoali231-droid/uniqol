@@ -86,6 +86,7 @@ public final class OreMinerWhistleItem extends Item {
                 ? player.getInventory().getItem(pickaxeSlot).copy()
                 : player.getInventory().removeItem(pickaxeSlot, 1);
         miner.setOwner(player.getUUID());
+        miner.setDeploymentAnchor(spawnPos);
         miner.setItemSlot(EquipmentSlot.MAINHAND, pickaxe);
         miner.setPersistenceRequired();
         if (!level.addFreshEntity(miner)) {

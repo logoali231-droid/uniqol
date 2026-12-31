@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+- Anchor the NeoForge Ore Miner to its deployment area and return it toward the anchor if it leaves its configured work radius.
+- Rank the best 32 ores across the complete scan and budget scanning, approach checks, pathfinding, validation, and mining through one per-tick query allowance.
+
+## 1.1.0 - 2026-12-31
+
+- Bring the Farmer's Satchel, conservative natural-tree felling, and capped ore gathering to Fabric 1.21.1 and all three Forge targets.
+- Add a craftable, paginated Field Guide to Fabric and Forge and expand NeoForge's guide with settings, compatibility, troubleshooting, and safety sections.
+- Preserve per-loader recipes/models and server-side permission checks; require natural trunks and leafy canopy before felling trees.
+- Align all six runnable targets and the shared project version on 1.1.0.
+
 ## 1.0.0 - 2026-12-30
 
 - Release the current six runnable Fabric, Forge, and NeoForge targets as version 1.0.0.

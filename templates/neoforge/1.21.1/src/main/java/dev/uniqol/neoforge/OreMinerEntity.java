@@ -1,11 +1,11 @@
 package dev.uniqol.neoforge;
 
 import dev.uniqol.core.MinerScanPolicy;
+import dev.uniqol.core.MinerWorldQueryBudget;
 import dev.uniqol.core.MinerNavigationPolicy;
 import dev.uniqol.core.NavigationRecoveryManager;
 import com.mojang.logging.LogUtils;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
@@ -17,6 +17,7 @@ import org.slf4j.Logger;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
@@ -44,9 +45,13 @@ import net.minecraft.world.phys.Vec3;
 
 public final class OreMinerEntity extends Zombie {
     private static final String OWNER_KEY = "uniqol_owner";
-    private static final int SCAN_WORK_PER_TICK = 128;
+    private static final String DEPLOYMENT_ANCHOR_KEY = "uniqol_deployment_anchor";
+    private static final int APPROACH_QUERY_COST = 72;
+    private static final int PATHFINDING_QUERY_COST = 48;
+    private static final int CANDIDATE_PATH_QUERY_COST = 2 + APPROACH_QUERY_COST + PATHFINDING_QUERY_COST;
+    private static final int TARGET_VALIDATION_QUERY_COST = 4;
+    private static final int MINE_QUERY_COST = 8;
     private static final int MAX_SCAN_CANDIDATES = 32;
-    private static final int PATHS_TO_CHECK_PER_TICK = 2;
     private static final int MAX_REMEMBERED_DESTINATIONS = 256;
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final TagKey<Block> COMMON_ORES = TagKey.create(Registries.BLOCK,
@@ -55,9 +60,11 @@ public final class OreMinerEntity extends Zombie {
             ResourceLocation.fromNamespaceAndPath("forge", "ores"));
 
     private final NavigationRecoveryManager recoveryManager = new NavigationRecoveryManager();
-    private final List<BlockPos> scanCandidates = new ArrayList<>();
-    private final List<BlockPos> rankedCandidates = new ArrayList<>();
+    private final MinerWorldQueryBudget worldQueryBudget = new MinerWorldQueryBudget();
+    private final List<ScoredOre> scanCandidates = new ArrayList<>();
+    private final List<ScoredOre> rankedCandidates = new ArrayList<>();
     private final Map<BlockPos, DestinationFailure> obstacleMemory = new LinkedHashMap<>(256, 0.75F, true);
+    private BlockPos deploymentAnchor;
     private long lastScanStartedAt;
     private boolean scanActive;
     private BlockPos scanOrigin;
@@ -69,6 +76,7 @@ public final class OreMinerEntity extends Zombie {
     private BlockPos targetApproach;
     private BlockPos stagingPosition;
     private boolean stagedMovement;
+    private boolean returningToAnchor;
 
     public OreMinerEntity(EntityType<? extends Zombie> entityType, Level level) {
         super(entityType, level);
@@ -108,6 +116,10 @@ public final class OreMinerEntity extends Zombie {
         getPersistentData().putUUID(OWNER_KEY, owner);
     }
 
+    public void setDeploymentAnchor(BlockPos anchor) {
+        deploymentAnchor = anchor.immutable();
+    }
+
     public boolean isOwnedBy(UUID owner) {
         return getPersistentData().hasUUID(OWNER_KEY) && getPersistentData().getUUID(OWNER_KEY).equals(owner);
     }
@@ -119,11 +131,27 @@ public final class OreMinerEntity extends Zombie {
     }
 
     @Override
+    public void addAdditionalSaveData(CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        if (deploymentAnchor != null) {
+            tag.putLong(DEPLOYMENT_ANCHOR_KEY, deploymentAnchor.asLong());
+        }
+    }
+
+    @Override
+    public void readAdditionalSaveData(CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        deploymentAnchor = tag.contains(DEPLOYMENT_ANCHOR_KEY)
+                ? BlockPos.of(tag.getLong(DEPLOYMENT_ANCHOR_KEY)) : null;
+    }
+
+    @Override
     public void tick() {
         super.tick();
         if (!(level() instanceof ServerLevel level)) {
             return;
         }
+        worldQueryBudget.beginTick(level.getGameTime());
         if (!UniqolConfig.ORE_MINER_ENABLED.get()) {
             scanActive = false;
             candidateSearchActive = false;
@@ -131,8 +159,17 @@ public final class OreMinerEntity extends Zombie {
             return;
         }
 
+        if (!isMinerWithinWorkingArea()) {
+            returnToDeploymentAnchor();
+            return;
+        }
+        returningToAnchor = false;
+
+        boolean candidateSearchWasActive = candidateSearchActive;
         tickScan(level);
-        tickOreTarget(level);
+        if (!candidateSearchWasActive) {
+            tickOreTarget(level);
+        }
     }
 
     private void tickScan(ServerLevel level) {
@@ -156,29 +193,82 @@ public final class OreMinerEntity extends Zombie {
         int radius = UniqolConfig.MINER_SCAN_RADIUS.get();
         int width = radius * 2 + 1;
         int totalPositions = width * width * width;
-        int processed = 0;
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
-        while (scanCursor < totalPositions && processed < SCAN_WORK_PER_TICK) {
+        while (scanCursor < totalPositions && worldQueryBudget.tryConsume(2)) {
             int index = scanCursor++;
             int x = index % width - radius;
             int z = index / width % width - radius;
             int y = index / (width * width) - radius;
             pos.set(scanOrigin.getX() + x, scanOrigin.getY() + y, scanOrigin.getZ() + z);
-            processed++;
             if (!level.hasChunkAt(pos)) {
                 continue;
             }
 
             BlockState state = level.getBlockState(pos);
-            if (scanCandidates.size() < MAX_SCAN_CANDIDATES && isAllowedOre(state)
-                    && !findMineApproaches(level, pos, null).isEmpty()) {
-                scanCandidates.add(pos.immutable());
+            if (isAllowedOre(state) && isWithinWorkingArea(pos)) {
+                ScoredOre candidate = new ScoredOre(pos.immutable(), targetScore(state, pos));
+                MinerScanPolicy.retainBestCandidate(scanCandidates, candidate, ScoredOre::score,
+                        MAX_SCAN_CANDIDATES);
             }
         }
 
         if (scanCursor >= totalPositions) {
             scanActive = false;
-            beginCandidateSearch(level, null);
+            beginCandidateSearch(null);
+        }
+    }
+
+    private BlockPos deploymentAnchor() {
+        if (deploymentAnchor == null) {
+            deploymentAnchor = blockPosition().immutable();
+        }
+        return deploymentAnchor;
+    }
+
+    private boolean isMinerWithinWorkingArea() {
+        BlockPos anchor = deploymentAnchor();
+        return MinerScanPolicy.isWithinWorkingDistance(getX(), getY(), getZ(),
+                anchor.getX() + 0.5D, anchor.getY(), anchor.getZ() + 0.5D,
+                UniqolConfig.MINER_MAX_WORKING_DISTANCE.get());
+    }
+
+    private boolean isWithinWorkingArea(BlockPos pos) {
+        BlockPos anchor = deploymentAnchor();
+        return MinerScanPolicy.isWithinWorkingDistance(pos.getX() + 0.5D, pos.getY(), pos.getZ() + 0.5D,
+                anchor.getX() + 0.5D, anchor.getY(), anchor.getZ() + 0.5D,
+                UniqolConfig.MINER_MAX_WORKING_DISTANCE.get());
+    }
+
+    private void returnToDeploymentAnchor() {
+        if (!returningToAnchor) {
+            scanActive = false;
+            candidateSearchActive = false;
+            scanCandidates.clear();
+            rankedCandidates.clear();
+            targetOre = null;
+            targetApproach = null;
+            stagingPosition = null;
+            stagedMovement = false;
+            recoveryManager.reset();
+            getNavigation().stop();
+        }
+        if (returningToAnchor && !getNavigation().isDone()) {
+            return;
+        }
+        if (returningToAnchor && tickCount % 20 != 0) {
+            return;
+        }
+
+        returningToAnchor = true;
+        if (!worldQueryBudget.tryConsume(PATHFINDING_QUERY_COST)) {
+            return;
+        }
+        BlockPos anchor = deploymentAnchor();
+        Path path = getNavigation().createPath(anchor, 0);
+        if (path != null && path.canReach()) {
+            getNavigation().moveTo(path, 1.0D);
+        } else {
+            getNavigation().stop();
         }
     }
 
@@ -191,8 +281,14 @@ public final class OreMinerEntity extends Zombie {
                 ? getPersistentData().getUUID(OWNER_KEY) : null;
         Player owner = ownerId == null ? null : level.getPlayerByUUID(ownerId);
         ItemStack pickaxe = getMainHandItem();
-        if (owner == null || !owner.isAlive() || !owner.mayBuild() || !pickaxe.is(ItemTags.PICKAXES)
-                || !level.hasChunkAt(targetOre)) {
+        if (owner == null || !owner.isAlive() || !owner.mayBuild() || !pickaxe.is(ItemTags.PICKAXES)) {
+            clearTarget();
+            return;
+        }
+        if (!worldQueryBudget.tryConsume(TARGET_VALIDATION_QUERY_COST)) {
+            return;
+        }
+        if (!level.hasChunkAt(targetOre)) {
             clearTarget();
             return;
         }
@@ -212,6 +308,9 @@ public final class OreMinerEntity extends Zombie {
 
         if (distanceToSqr(targetOre.getX() + 0.5D, targetOre.getY() + 0.5D,
                 targetOre.getZ() + 0.5D) <= 16.0D && hasClearMiningLine(level, targetOre)) {
+            if (!worldQueryBudget.tryConsume(MINE_QUERY_COST)) {
+                return;
+            }
             mineTarget(level, owner, pickaxe, state);
             return;
         }
@@ -248,6 +347,9 @@ public final class OreMinerEntity extends Zombie {
     }
 
     private boolean hasClearMiningLine(ServerLevel level, BlockPos target) {
+        if (!worldQueryBudget.tryConsume(1)) {
+            return false;
+        }
         Vec3 end = Vec3.atCenterOf(target);
         BlockHitResult result = level.clip(new ClipContext(getEyePosition(), end,
                 ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, this));
@@ -255,12 +357,16 @@ public final class OreMinerEntity extends Zombie {
     }
 
     private List<BlockPos> findMineApproaches(ServerLevel level, BlockPos ore, BlockPos excludedApproach) {
+        if (!worldQueryBudget.tryConsume(APPROACH_QUERY_COST)) {
+            return List.of();
+        }
         List<BlockPos> approaches = new ArrayList<>();
         for (Direction direction : Direction.values()) {
             BlockPos approach = ore.relative(direction);
             BlockPos above = approach.above();
             BlockPos below = approach.below();
-            if (approach.equals(excludedApproach) || !level.hasChunkAt(approach)
+            if (approach.equals(excludedApproach) || !isWithinWorkingArea(approach)
+                    || !level.hasChunkAt(approach)
                     || !level.hasChunkAt(above) || !level.hasChunkAt(below)) {
                 continue;
             }
@@ -305,17 +411,16 @@ public final class OreMinerEntity extends Zombie {
 
     private Path createApproachPath(ServerLevel level, BlockPos ore, BlockPos excludedApproach) {
         List<BlockPos> approaches = findMineApproaches(level, ore, excludedApproach);
-        if (approaches.isEmpty()) {
+        if (approaches.isEmpty() || !worldQueryBudget.tryConsume(PATHFINDING_QUERY_COST)) {
             return null;
         }
         Path path = ((MinerGroundPathNavigation) getNavigation()).createPathToAny(new HashSet<>(approaches));
         return path != null && path.canReach() && approaches.contains(path.getTarget()) ? path : null;
     }
 
-    private void beginCandidateSearch(ServerLevel level, BlockPos excludedOre) {
+    private void beginCandidateSearch(BlockPos excludedOre) {
         rankedCandidates.clear();
         rankedCandidates.addAll(scanCandidates);
-        rankedCandidates.sort(Comparator.comparingDouble((BlockPos ore) -> targetScore(level, ore)).reversed());
         candidateSearchCursor = 0;
         excludedCandidate = excludedOre;
         candidateSearchActive = true;
@@ -324,18 +429,30 @@ public final class OreMinerEntity extends Zombie {
 
     private void advanceCandidateSearch(ServerLevel level) {
         long gameTime = level.getGameTime();
-        int pathsChecked = 0;
-        while (candidateSearchCursor < rankedCandidates.size() && pathsChecked < PATHS_TO_CHECK_PER_TICK) {
-            BlockPos candidate = rankedCandidates.get(candidateSearchCursor++);
-            if (candidate.equals(excludedCandidate) || !level.hasChunkAt(candidate)
+        while (candidateSearchCursor < rankedCandidates.size()) {
+            ScoredOre scoredOre = rankedCandidates.get(candidateSearchCursor);
+            BlockPos candidate = scoredOre.position();
+            if (candidate.equals(excludedCandidate) || !isWithinWorkingArea(candidate)
                     || isCoolingDown(candidate, gameTime)) {
+                candidateSearchCursor++;
                 continue;
             }
-            pathsChecked++;
+
+            if (worldQueryBudget.remainingQueries() < CANDIDATE_PATH_QUERY_COST) {
+                return;
+            }
+            candidateSearchCursor++;
+            if (!worldQueryBudget.tryConsume(2) || !level.hasChunkAt(candidate)) {
+                continue;
+            }
+            if (!isAllowedOre(level.getBlockState(candidate))) {
+                continue;
+            }
+
             Path path = createApproachPath(level, candidate, null);
             if (path == null) {
                 recordFailure(candidate, "no reachable safe mining approach", gameTime);
-                continue;
+                break;
             }
 
             targetOre = candidate.immutable();
@@ -352,10 +469,9 @@ public final class OreMinerEntity extends Zombie {
         }
     }
 
-    private double targetScore(ServerLevel level, BlockPos ore) {
+    private double targetScore(BlockState state, BlockPos ore) {
         DestinationFailure failure = obstacleMemory.get(ore);
         int failures = failure == null ? 0 : failure.attempts;
-        BlockState state = level.getBlockState(ore);
         double distance = Math.sqrt(distanceToSqr(ore.getX() + 0.5D, ore.getY() + 0.5D, ore.getZ() + 0.5D));
         return MinerNavigationPolicy.targetScore(orePriority(state), distance, failures);
     }
@@ -435,7 +551,7 @@ public final class OreMinerEntity extends Zombie {
         BlockPos failedOre = targetOre;
         recordFailure(failedOre, "navigation remained stalled after path and approach retries", gameTime);
         clearTarget();
-        beginCandidateSearch(level, failedOre);
+        beginCandidateSearch(failedOre);
     }
 
     private boolean isCoolingDown(BlockPos ore, long gameTime) {
@@ -483,6 +599,9 @@ public final class OreMinerEntity extends Zombie {
         private int attempts;
         private long retryAfterTick;
         private String reason = "unknown";
+    }
+
+    private record ScoredOre(BlockPos position, double score) {
     }
 
     private static final class MinerGroundPathNavigation extends GroundPathNavigation {

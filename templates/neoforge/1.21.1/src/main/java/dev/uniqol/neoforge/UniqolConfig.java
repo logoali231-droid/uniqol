@@ -29,6 +29,7 @@ public final class UniqolConfig {
     public static final ModConfigSpec.IntValue MAX_ORE_VEIN;
     public static final ModConfigSpec.BooleanValue ORE_MINER_ENABLED;
     public static final ModConfigSpec.IntValue MINER_SCAN_RADIUS;
+    public static final ModConfigSpec.IntValue MINER_MAX_WORKING_DISTANCE;
     public static final ModConfigSpec.ConfigValue<List<? extends String>> MINER_ORE_FILTER;
     public static final ModConfigSpec.ConfigValue<List<? extends String>> POUCH_FILTER;
     public static final ModConfigSpec.BooleanValue HUNTER_POUCH_ENABLED;
@@ -133,9 +134,13 @@ public final class UniqolConfig {
                 .translation("config.uniqol.gathering.ore_miner_enabled")
                 .define("ore_miner_enabled", true);
         MINER_SCAN_RADIUS = BUILDER
-                .comment("Ore Miner scan radius in blocks; its scan runs every 200 ticks and processes at most 128 blocks per tick.")
+                .comment("Ore Miner scan radius in blocks; scans every 200 ticks using at most 128 shared query-budget units per tick.")
                 .translation("config.uniqol.gathering.miner_scan_radius")
                 .defineInRange("miner_scan_radius", 8, 4, 12);
+        MINER_MAX_WORKING_DISTANCE = BUILDER
+                .comment("Maximum distance in blocks that the Ore Miner may work from its deployment anchor.")
+                .translation("config.uniqol.gathering.miner_max_working_distance")
+                .defineInRange("miner_max_working_distance", 32, 8, 48);
         MINER_ORE_FILTER = BUILDER
                 .comment("Optional Ore Miner block ID or #tag allowlist; empty uses vanilla and common ore tags.")
                 .translation("config.uniqol.gathering.miner_ore_filter")
